@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.3.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -14,7 +14,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
         "noConsole": "warn"
       }
@@ -32,7 +32,7 @@
       "!**/node_modules",
       "!**/tmp",
       "!**/.minispec/backup",
-      "!.claude/skills/**"
+      "!.claude/skills"
     ]
   }
 }

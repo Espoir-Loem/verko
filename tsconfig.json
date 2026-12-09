@@ -18,8 +18,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "references": [
-    { "path": "packages/core" },
-    { "path": "apps/web" }
-  ]
+  "references": [{ "path": "packages/core" }, { "path": "apps/web" }]
 }

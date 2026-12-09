@@ -1,5 +1,6 @@
 #!/bin/sh
 # Reject AI co-author / generated-by attribution in commit messages.
+# CRC: crc-RepoCI.md | R33 | Test: test-RepoCI.md
 
 msg_file=$1
 
