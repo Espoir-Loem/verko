@@ -317,3 +317,33 @@ describe("snapshotAt + replay + 4D", () => {
     expect(() => snapshotAt(result, "0.5" as unknown as number)).toThrow();
   });
 });
+
+// CRC: crc-MotorCore.md | R3, R8, R9, R30, R31 | test-Motor.md
+describe("regression: bounded simulation + sub-zero ambient temperature", () => {
+  it("rejects sample explosion before allocating an unbounded result", () => {
+    expect(() =>
+      createMotorScenario({
+        durationS: 3600,
+        dtS: 1e-9,
+        maxTemperatureC: 100,
+        ambientTemperatureC: 25,
+      }),
+    ).toThrow(/sample|step|dtS|duration/i);
+  });
+
+  it("simulates valid negative ambient temperature without rejecting physical output", () => {
+    const result = simulateMotor(
+      createMotorScenario({
+        ambientTemperatureC: -10,
+        maxTemperatureC: 50,
+        durationS: 0.1,
+        dtS: 0.001,
+        maxCurrentA: 1000,
+      }),
+    );
+    expect(result.samples.at(-1)?.temperatureC).toBeLessThan(0);
+    expect(
+      result.samples.every((sample) => Number.isFinite(sample.temperatureC)),
+    ).toBe(true);
+  });
+});

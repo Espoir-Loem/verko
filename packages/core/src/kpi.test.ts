@@ -112,3 +112,49 @@ describe("motorKpis", () => {
     expect(motorKpis(noSafeStopResult).scenarioSuccess).toBe(false);
   });
 });
+
+// CRC: crc-MotorKpi.md | R21, R30, R32 | test-MotorKpi.md
+describe("regression: scenarioSuccess + large result + hazard without safe-stop", () => {
+  it("does not report success for a hazardous scenario with no safe-stop", () => {
+    const output = simulateMotor(
+      createMotorScenario({
+        safeStop: false,
+        maxCurrentA: 0.001,
+        maxTemperatureC: 25.001,
+        durationS: 1,
+        dtS: 0.001,
+      }),
+    );
+    const hazard = output.events.some(
+      (event) => event.type === "overcurrent" || event.type === "overheat",
+    );
+    expect(hazard).toBe(true);
+    expect(output.events.some((event) => event.type === "safe-stop")).toBe(
+      false,
+    );
+    expect(motorKpis(output).scenarioSuccess).toBe(false);
+  });
+
+  it("computes peaks without spreading a large sample array onto the call stack", () => {
+    const output = simulateMotor(
+      createMotorScenario({ durationS: 0.1, dtS: 0.01 }),
+    );
+    const sample = output.samples[0];
+    if (!sample) throw new Error("sample missing");
+    const sampleCount = 150_000;
+    const samples = Array.from({ length: sampleCount }, (_, index) => ({
+      ...sample,
+      currentA: index === sampleCount - 1 ? 42 : 1,
+      temperatureC: index === sampleCount - 1 ? 42 : 25,
+      speedRpm: index === sampleCount - 1 ? 42 : 1,
+      powerW: index === sampleCount - 1 ? 42 : 1,
+      efficiency: index === sampleCount - 1 ? 0.42 : 0.1,
+    }));
+    const kpis = motorKpis({ ...output, samples });
+    expect(kpis.peakCurrentA).toBe(42);
+    expect(kpis.peakTemperatureC).toBe(42);
+    expect(kpis.peakSpeedRpm).toBe(42);
+    expect(kpis.peakPowerW).toBe(42);
+    expect(kpis.peakEfficiency).toBe(0.42);
+  });
+});

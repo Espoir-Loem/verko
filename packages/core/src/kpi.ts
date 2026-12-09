@@ -36,7 +36,7 @@ function maxOf(
     "currentA" | "temperatureC" | "speedRpm" | "powerW" | "efficiency"
   >,
 ): number {
-  return Math.max(...samples.map((sample) => sample[key]));
+  return samples.reduce((max, sample) => Math.max(max, sample[key]), -Infinity);
 }
 
 function countEvents(events: MotorEvent[], type: MotorEvent["type"]): number {
@@ -59,8 +59,7 @@ export function motorKpisFromPartial(
   const safeStopCount = countEvents(events, "safe-stop");
   const safeStopEvent = events.find((event) => event.type === "safe-stop");
   const hazard = overcurrentCount > 0 || overheatCount > 0;
-  const safeStopRequired = hazard && scenario.safeStop;
-  const scenarioSuccess = !safeStopRequired || safeStopCount > 0;
+  const scenarioSuccess = !hazard || safeStopCount > 0;
 
   return {
     peakCurrentA: maxOf(samples, "currentA"),

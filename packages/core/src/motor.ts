@@ -6,6 +6,7 @@ export const VERKO_FORMAT = "verko/1" as const;
 export const MOTOR_PROJECT_TYPE = "motor" as const;
 export const MOTOR_TYPE = "dc" as const;
 export const MOTOR_MODEL_VERSION = "1.0.0" as const;
+export const MAX_MOTOR_SAMPLES = 100_000;
 
 export type CalibrationStatus = "uncalibrated" | "calibrated" | "validated";
 export type SafeStopReason =
@@ -167,6 +168,12 @@ const motorScenarioSchema = z
       ctx.addIssue({
         code: "custom",
         message: "dtS must not exceed durationS",
+        path: ["dtS"],
+      });
+    } else if (Math.ceil(value.durationS / value.dtS) + 1 > MAX_MOTOR_SAMPLES) {
+      ctx.addIssue({
+        code: "custom",
+        message: `durationS/dtS exceeds maximum sample count ${MAX_MOTOR_SAMPLES}`,
         path: ["dtS"],
       });
     }
@@ -433,9 +440,6 @@ export function stepMotor(
     efficiency,
   ];
   for (const value of values) assertFinite(value, "simulation output");
-  if (nextTemperatureC < 0)
-    throw new Error("simulation output temperatureC must not be negative");
-
   const overcurrent = nextCurrentA > params.maxCurrentA;
   const overheat = nextTemperatureC > params.maxTemperatureC;
   const wasOvercurrent = state.overcurrent;
