@@ -12,17 +12,30 @@ import {
 type MotorResultWithoutKpis = Omit<MotorResult, "kpis">;
 
 function assertResultCore(result: MotorResultWithoutKpis): void {
-  if (typeof result !== "object" || result === null) throw new Error("result must be object");
-  if (result.format !== "verko/1") throw new Error("result.format must be verko/1");
-  if (result.projectType !== "motor") throw new Error("result.projectType must be motor");
+  if (typeof result !== "object" || result === null)
+    throw new Error("result must be object");
+  if (result.format !== "verko/1")
+    throw new Error("result.format must be verko/1");
+  if (result.projectType !== "motor")
+    throw new Error("result.projectType must be motor");
   if (result.motorType !== "dc") throw new Error("result.motorType must be dc");
-  if (!Array.isArray(result.samples) || result.samples.length === 0) throw new Error("result.samples must be non-empty");
-  if (!Array.isArray(result.events)) throw new Error("result.events must be array");
-  if (typeof result.scenario !== "object" || result.scenario === null) throw new Error("result.scenario must be object");
-  if (typeof result.version !== "string" || result.version.length === 0) throw new Error("result.version must be non-empty");
+  if (!Array.isArray(result.samples) || result.samples.length === 0)
+    throw new Error("result.samples must be non-empty");
+  if (!Array.isArray(result.events))
+    throw new Error("result.events must be array");
+  if (typeof result.scenario !== "object" || result.scenario === null)
+    throw new Error("result.scenario must be object");
+  if (typeof result.version !== "string" || result.version.length === 0)
+    throw new Error("result.version must be non-empty");
 }
 
-function maxOf(samples: MotorSnapshot[], key: keyof Pick<MotorSnapshot, "currentA" | "temperatureC" | "speedRpm" | "powerW" | "efficiency">): number {
+function maxOf(
+  samples: MotorSnapshot[],
+  key: keyof Pick<
+    MotorSnapshot,
+    "currentA" | "temperatureC" | "speedRpm" | "powerW" | "efficiency"
+  >,
+): number {
   return Math.max(...samples.map((sample) => sample[key]));
 }
 
@@ -31,10 +44,14 @@ function countEvents(events: MotorEvent[], type: MotorEvent["type"]): number {
 }
 
 function safeStopReason(events: MotorEvent[]): SafeStopReason | null {
-  return events.find((event) => event.type === "safe-stop")?.safeStopReason ?? null;
+  return (
+    events.find((event) => event.type === "safe-stop")?.safeStopReason ?? null
+  );
 }
 
-export function motorKpisFromPartial(result: MotorResultWithoutKpis): MotorKpis {
+export function motorKpisFromPartial(
+  result: MotorResultWithoutKpis,
+): MotorKpis {
   assertResultCore(result);
   const { samples, events, scenario } = result;
   const overcurrentCount = countEvents(events, "overcurrent");
@@ -76,10 +93,21 @@ export function motorKpisFromPartial(result: MotorResultWithoutKpis): MotorKpis 
       safeStopReason: safeStopReason(events),
       hazard,
     },
-    hygiene: { status: "not_applicable", reason: "motor MVP has no food, chemical, biological or cleaning hygiene claim" },
+    hygiene: {
+      status: "not_applicable",
+      reason:
+        "motor MVP has no food, chemical, biological or cleaning hygiene claim",
+    },
     measured: true,
     source: "simulation; not real measurement; no physical validation",
-    unit: { speed: "rpm", current: "A", temperature: "°C", power: "W", angle: "deg", time: "s" },
+    unit: {
+      speed: "rpm",
+      current: "A",
+      temperature: "°C",
+      power: "W",
+      angle: "deg",
+      time: "s",
+    },
     conditions: {
       format: result.format,
       projectType: result.projectType,
@@ -102,7 +130,8 @@ export function motorKpisFromPartial(result: MotorResultWithoutKpis): MotorKpis 
 }
 
 export function motorKpis(result: MotorResult): MotorKpis {
-  if (typeof result !== "object" || result === null) throw new Error("result must be object");
+  if (typeof result !== "object" || result === null)
+    throw new Error("result must be object");
   assertResultCore(result);
   return motorKpisFromPartial(result);
 }

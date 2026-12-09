@@ -1,6 +1,12 @@
+// CRC: crc-MotorKpi.md | R20, R21, R32, R30 | Test: test-MotorKpi.md
 import { describe, expect, it } from "vitest";
-import { createMotorScenario, overheatOvercurrentSafeStopScenario, simulateMotor, type MotorResult } from "./motor";
 import { motorKpis } from "./kpi";
+import {
+  createMotorScenario,
+  type MotorResult,
+  overheatOvercurrentSafeStopScenario,
+  simulateMotor,
+} from "./motor";
 
 function result(): MotorResult {
   return simulateMotor(overheatOvercurrentSafeStopScenario);
@@ -10,15 +16,33 @@ describe("motorKpis", () => {
   it("computes scenario KPI accuracy + no invented values + safe + quality + physicalValidation=false + hygiene N/A", () => {
     const output = result();
     const kpis = motorKpis(output);
-    expect(kpis.peakCurrentA).toBe(Math.max(...output.samples.map((sample) => sample.currentA)));
-    expect(kpis.peakTemperatureC).toBe(Math.max(...output.samples.map((sample) => sample.temperatureC)));
-    expect(kpis.peakSpeedRpm).toBe(Math.max(...output.samples.map((sample) => sample.speedRpm)));
-    expect(kpis.peakPowerW).toBe(Math.max(...output.samples.map((sample) => sample.powerW)));
-    expect(kpis.peakEfficiency).toBe(Math.max(...output.samples.map((sample) => sample.efficiency)));
-    expect(kpis.overcurrentCount).toBe(output.events.filter((event) => event.type === "overcurrent").length);
-    expect(kpis.overheatCount).toBe(output.events.filter((event) => event.type === "overheat").length);
-    expect(kpis.safeStopCount).toBe(output.events.filter((event) => event.type === "safe-stop").length);
-    expect(kpis.safeStopTimeS).toBe(output.events.find((event) => event.type === "safe-stop")?.timeS ?? null);
+    expect(kpis.peakCurrentA).toBe(
+      Math.max(...output.samples.map((sample) => sample.currentA)),
+    );
+    expect(kpis.peakTemperatureC).toBe(
+      Math.max(...output.samples.map((sample) => sample.temperatureC)),
+    );
+    expect(kpis.peakSpeedRpm).toBe(
+      Math.max(...output.samples.map((sample) => sample.speedRpm)),
+    );
+    expect(kpis.peakPowerW).toBe(
+      Math.max(...output.samples.map((sample) => sample.powerW)),
+    );
+    expect(kpis.peakEfficiency).toBe(
+      Math.max(...output.samples.map((sample) => sample.efficiency)),
+    );
+    expect(kpis.overcurrentCount).toBe(
+      output.events.filter((event) => event.type === "overcurrent").length,
+    );
+    expect(kpis.overheatCount).toBe(
+      output.events.filter((event) => event.type === "overheat").length,
+    );
+    expect(kpis.safeStopCount).toBe(
+      output.events.filter((event) => event.type === "safe-stop").length,
+    );
+    expect(kpis.safeStopTimeS).toBe(
+      output.events.find((event) => event.type === "safe-stop")?.timeS ?? null,
+    );
     expect(kpis.scenarioSuccess).toBe(true);
     expect(kpis.scenarioDurationS).toBe(output.scenario.durationS);
     expect(kpis.reproducible).toBe(true);
@@ -42,7 +66,14 @@ describe("motorKpis", () => {
   });
 
   it("handles no events + invalid + rejects + no physical + not invented", () => {
-    const output = simulateMotor(createMotorScenario({ durationS: 0.1, dtS: 0.01, maxCurrentA: 1000, maxTemperatureC: 1000 }));
+    const output = simulateMotor(
+      createMotorScenario({
+        durationS: 0.1,
+        dtS: 0.01,
+        maxCurrentA: 1000,
+        maxTemperatureC: 1000,
+      }),
+    );
     const kpis = motorKpis(output);
     expect(kpis.overcurrentCount).toBe(0);
     expect(kpis.overheatCount).toBe(0);
@@ -57,14 +88,27 @@ describe("motorKpis", () => {
 
   it("scenarioSuccess requires safe-stop when hazard + safeStop; no invalid; no unsafe run; no physical", () => {
     const hazard = result();
-    expect(hazard.events.some((event) => event.type === "overcurrent" || event.type === "overheat")).toBe(true);
-    expect(motorKpis(hazard).scenarioSuccess).toBe(hazard.events.some((event) => event.type === "safe-stop"));
+    expect(
+      hazard.events.some(
+        (event) => event.type === "overcurrent" || event.type === "overheat",
+      ),
+    ).toBe(true);
+    expect(motorKpis(hazard).scenarioSuccess).toBe(
+      hazard.events.some((event) => event.type === "safe-stop"),
+    );
 
     const noSafeStop = simulateMotor(overheatOvercurrentSafeStopScenario); // baseline valid safe-stop scenario
     const noSafeStopResult = structuredClone(noSafeStop);
     noSafeStopResult.scenario.safeStop = true;
-    noSafeStopResult.events = noSafeStopResult.events.filter((event) => event.type !== "safe-stop");
-    noSafeStopResult.samples = noSafeStopResult.samples.map((sample) => ({ ...sample, safeStopActive: false, stopped: false, safeStopReason: null }));
+    noSafeStopResult.events = noSafeStopResult.events.filter(
+      (event) => event.type !== "safe-stop",
+    );
+    noSafeStopResult.samples = noSafeStopResult.samples.map((sample) => ({
+      ...sample,
+      safeStopActive: false,
+      stopped: false,
+      safeStopReason: null,
+    }));
     expect(motorKpis(noSafeStopResult).scenarioSuccess).toBe(false);
   });
 });
