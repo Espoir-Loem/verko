@@ -68,12 +68,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
 
       - name: Enable pnpm
         if: hashFiles('package.json') != ''
         shell: bash
-        run: corepack enable
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.28.0 --activate
 
       - name: Install locked dependencies
         if: hashFiles('package.json') != ''
