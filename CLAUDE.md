@@ -38,25 +38,33 @@ Verko : scientific prototyping + simulation + spacetime + exact prototype→impl
 9. **Quality** : flawless design + no known defects + responsive + adaptive + 3D / 4D / spacetime + accessibility + reduced motion + keyboard + screen reader + safe states + error + empty + loading + recovery ; scientific honesty + calibration + uncertainty + reproducibility + safety + hygiene.
 10. **No AI slop / no AI-looking character/effect**. No generated placeholder, faux result, mascot, gimmick, slop, invented data. AI agents (Claude, Claude Code, OpenCode, MCP…) allowed only explicit verified integrations.
 11. **Git attribution** : human commits only. No `Co-Authored-By`, `Co-authored-by`, `Assisted-by`, `Generated-with`, `Generated-by`, Claude, Claude Code, OpenCode, ChatGPT, Copilot, Cursor, Codex, Gemini, Aider, AI, Bot, Assistant trailers or footers. No secrets. `.githooks/commit-msg`.
-12. **Repo** : `Espoir-Loem/verko`, `origin`, `main`, public. No force push. No unrelated change. No physical / dangerous / regulated action without validation + approval.
+12. **Repo** : `Espoir-Loem/verko`, `origin`, `main`, `develop`, `feature/*`, protected + public. No force push. No unrelated change. No physical / dangerous / regulated action without validation + approval.
 
 ## Agents
 
 Claude Code + OpenCode + Claude + MCP agents may work only within granted scope + checks + permissions. Skills in `.claude/skills`. Shared global skills `~/.claude/skills`. `AGENTS.md` + `CLAUDE.md` parity. No hidden changes. No claims not verified. No physical actions.
 
-## Commands *(to create ; not claimed green)*
+## Commands
 
 ```bash
 pnpm format
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm test:integration
 pnpm test:e2e
-pnpm test:visual
 pnpm test:a11y
 pnpm test:scientific
+pnpm test:parity
+pnpm test:safety
 pnpm test:perf
 pnpm test:kpi
+pnpm test:render
+pnpm test:reliability
+pnpm test:reproducibility
+pnpm test:migration
+pnpm test:security
 pnpm build
+pnpm audit --audit-level=high
 ```
+
+**Verified local** `format`, `lint`, `typecheck`, `test`, `scientific`, `parity`, `safety`, `kpi`, `perf`, `e2e`, `build`, `audit`. **Not claimed** separate `test:integration`, `test:visual`, full warning-level Biome clean, remote CI + review + release + physical + certification. **No checks unrun + claimed.**

@@ -34,30 +34,43 @@ Aucune validation physique + certification + action réelle + hygiène pertinent
 ## Artifacts
 
 ### CRC Cards
+
 - [ ] crc-MotorCore.md → `packages/core/src/motor.ts`
 - [ ] crc-MotorParity.md → `packages/core/src/parity.ts`
 - [ ] crc-MotorKpi.md → `packages/core/src/kpi.ts`
-- [ ] crc-MotorView.md → `apps/web/src/MotorView.tsx`, `apps/web/src/MotorPrototype.tsx`, `apps/web/src/MotorImplemented.tsx`
+- [ ] crc-MotorView.md → `apps/web/src/MotorView.tsx`
 - [ ] crc-App.md → `apps/web/src/App.tsx`, `apps/web/src/main.tsx`, `apps/web/src/styles.css`
-- [ ] crc-RepoCI.md → `.github/workflows/ci.yml`, `.github/workflows/cd.yml`, `.github`, `.githooks`, `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `biome.json`, `tsconfig.json`, `vitest.config.ts`, `packages/core/package.json`, `apps/web/package.json`, `specs/repository-management.md`, `CONTRIBUTING.md`
+- [ ] crc-RepoCI.md → `.github/workflows/ci.yml`, `.github/workflows/cd.yml`, `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/bug_report.md`, `.githooks/commit-msg`, `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `biome.json`, `tsconfig.json`, `vitest.config.ts`, `packages/core/package.json`, `apps/web/package.json`, `specs/repository-management.md`, `CONTRIBUTING.md`
 
 ### Sequences
+
 - [ ] seq-motor-safe-stop.md → `packages/core/src/motor.ts`, `apps/web/src/App.tsx`, `apps/web/src/MotorView.tsx`
 
 ### UI Layouts
+
 - [ ] ui-motor.md → `apps/web/src/MotorView.tsx`, `apps/web/src/App.tsx`, `apps/web/src/styles.css`, `apps/web/index.html`
 
 ### Test Designs
+
 - [ ] test-Motor.md → `packages/core/src/motor.test.ts`
 - [ ] test-MotorParity.md → `packages/core/src/parity.test.ts`
 - [ ] test-MotorKpi.md → `packages/core/src/kpi.test.ts`
 - [ ] test-App.md → `apps/web/src/App.test.tsx`, `apps/web/e2e/motor.spec.ts`
-- [ ] test-MotorPerf.md → `packages/core/bench/motor.bench.ts`
+- [ ] test-MotorPerf.md → `packages/core/bench/motor.perf.test.ts`
 - [ ] test-RepoCI.md → `.github/workflows/ci.yml`, `.github/workflows/cd.yml`, `.githooks/commit-msg`
 
 ### Manifest
+
 - [ ] manifest-ui.md
 
 ## Gaps
 
-*(pas encore évalués Gaps Phase)*
+- [ ] O1: 28 Biome recommended warnings remain, chiefly test-only noNonNullAssertion; pnpm lint verified with diagnostic-level=error, but full warning-level Biome is not clean.
+- [ ] O2: Scientific DC model is simplified + uncalibrated; physicalValidation=false + calibrationRequired + validationRequired + uncertainty + independent measurement + expert validation remain.
+- [ ] O3: No physical action or physical safety validation; real motor stop + emergency-stop + overcurrent + overheat + safe thresholds require hardware + safety + expert + measurement validation.
+- [ ] O4: No hygiene checks because hygiene N/A for motor MVP; no food / chemical / biological hygiene or HACCP claim.
+- [ ] O5: No certification + no real-world accuracy claim + no independent reproduction + no known P0/P1 release claim; verification-level checks + review + OK are not external validation.
+- [ ] O6: CD scaffold only; actual deployment targets + secrets + environments + approvals + artifacts + rollback + canary + monitoring + release pipeline remain unconfigured + unverified.
+- [ ] O7: CI verified locally + scaffold; PR + remote CI run + protected review + code-owner approval + branch sync + issue hygiene + community update re-test remain to verify after push.
+- [ ] O8: No LICENSE chosen; no CODE_OF_CONDUCT + CHANGELOG + SUPPORT + SBOM + backup + retention + release verification + external legal review yet.
+- [ ] O9: Full Verko scope in core + prototyping + repository specs remains future; MVP is restricted to motor overcurrent + overheat + safe-stop + prototype→implementation parity + 3D + 4D replay.

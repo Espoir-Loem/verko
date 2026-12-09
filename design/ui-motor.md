@@ -12,6 +12,7 @@
 | [+ Nouveau projet motor] [overheat + safe-stop]      |
 +------------------------------------------------------+
 ```
+
 - 1.1 `[+ Nouveau projet motor]` creates project from template.
 - 1.2 `[overheat + safe-stop]` selects `overheatOvercurrentSafeStopScenario`.
 - 1.3 Project name field + recent projects + status safe + quality + checks + safe-stop.
@@ -30,6 +31,7 @@
 | [Lancer] [Reset] [Replay]                            |
 +------------------------------------------------------+
 ```
+
 - 2.1 supplyVoltageV control.
 - 2.2 loadTorqueNm control.
 - 2.3 maxCurrentA control.
@@ -48,6 +50,7 @@
 | events: overcurrent, overheat, safe-stop             |
 +------------------------------------------------------+
 ```
+
 - 3.1 3D rotor render + animation + responsive.
 - 3.2 rotorAngle + speed + current + temperature + power + efficiency.
 - 3.3 safeStop + safe state + safeStopReason.
@@ -65,6 +68,7 @@
 | [Rapport] [Exporter JSON] [Copier]                   |
 +------------------------------------------------------+
 ```
+
 - 4.1 speedRpm output.
 - 4.2 currentA output.
 - 4.3 temperatureC output.
@@ -81,4 +85,5 @@
 ```text
 desktop: 2 columns ; tablet: stacked ; mobile: accordion + sticky status + safe stop
 ```
+
 - 5.1 responsive + adaptive + safe area + keyboard + screen reader + focus + contrast + reduced motion + dark + locale + error + empty + safe + recovery.

@@ -16,8 +16,8 @@ Verko inclut un espace de prototypage de type Figma, mais enrichi par la simulat
 
 ## Prototypage interactif
 
-- Triggers : clic ; hover ; press ; drag ; swipe ; scroll ; keyboard ; voice *(si module)* ; timer ; time tick ; sensor ; signal ; condition ; event externe ; data change.
-- Actions : navigation ; page transition ; component variant ; state change ; variable set ; parameter change ; animation ; spring ; timeline ; scroll ; overlay ; modal ; drawer ; focus ; toast ; sound / haptic *(si disponible)* ; async ; API mock ; scientific model step ; test run ; alert ; safe stop.
+- Triggers : clic ; hover ; press ; drag ; swipe ; scroll ; keyboard ; voice _(si module)_ ; timer ; time tick ; sensor ; signal ; condition ; event externe ; data change.
+- Actions : navigation ; page transition ; component variant ; state change ; variable set ; parameter change ; animation ; spring ; timeline ; scroll ; overlay ; modal ; drawer ; focus ; toast ; sound / haptic _(si disponible)_ ; async ; API mock ; scientific model step ; test run ; alert ; safe stop.
 - Système : variables ; bindings ; expressions ; conditions ; constraints ; component props ; slots ; variants ; data sources ; state machine ; scenario ; mock real data ; worst case ; permissions ; roles.
 - Accessibility : clavier ; focus order ; contraste ; labels ; screen reader ; reduced motion ; touch targets ; localization ; error / empty / loading / disabled / invalid / danger states.
 
@@ -47,7 +47,7 @@ Le prototype `verko/1` est la **source de vérité exécutable**. Toute impléme
 2. **Same state** — initial + intermediate + final ; variables ; component state ; scientific model state ; events ; errors ; permissions ; scenario params ; spacetime coordinates ; worldlines ; reference frame ; metric + constraints si module.
 3. **Same interaction** — triggers + actions + transitions + timing ; order ; async ; scroll ; drag ; keyboard ; focus ; accessibility.
 4. **Same output** — texte ; layout ; screenshots ; video ; animation frames ; 3D render ; numeric outputs ; charts ; reports ; BOM / SPICE / JSON / CSV si produit.
-5. **Same effect** — animations ; physics ; scientific reactions ; simulation results ; alerts ; safe stop ; haptic / sound ; external effects *(simulés en test, jamais dangereux sans validation explicite)*.
+5. **Same effect** — animations ; physics ; scientific reactions ; simulation results ; alerts ; safe stop ; haptic / sound ; external effects _(simulés en test, jamais dangereux sans validation explicite)_.
 6. **Same conditions** — viewport ; platform ; locale ; theme ; reduced motion ; accessibility ; network ; permissions ; data ; seed ; time ; calibration ; version.
 
 ### Tests obligatoires

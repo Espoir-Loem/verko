@@ -94,11 +94,11 @@ Stockage event anonymisé + schéma + consentement + privacy + pas secrets + ret
 - templates_used ; imports_exports ; shared_assets ; collaboration ; comments ; version_history ; restore ; diff
 - prototype_implementation_parity_rate ; test_pass_rate ; generated_build_success ; implemented_test_success ; deploy_success ; rollback_rate
 - scientific_validation_success ; calibration_error ; uncertainty ; real_vs_simulated_divergence ; model_validation_status
-- safety_checks_passed ; safety_checks_blocked ; hazards_found ; quality_checks_passed ; hygiene_checks_passed ; regulatory_checks_passed *(si règles fournies)*
+- safety_checks_passed ; safety_checks_blocked ; hazards_found ; quality_checks_passed ; hygiene_checks_passed ; regulatory_checks_passed _(si règles fournies)_
 - physical_validation_pending ; physical_validation_passed ; physical_validation_failed
 - agent_usage Claude / Claude Code / OpenCode / MCP / other ; agent_task_success ; agent_revert_rate ; agent_test_fix_rate ; agent_review_accept_rate ; agent_tokens ; agent_time ; agent_cost ; agent_tool_errors
 - function_performance_regression ; perf_budget_breach ; crash_free_rate ; uptime ; incident_rate ; recovery_time ; support_volume
 
-### Business *(si produit commercial confirmé)*
+### Business _(si produit commercial confirmé)_
 
 activation_to_paid ; conversion ; retention ; churn ; expansion ; revenue ; paid_template_adoption ; team_adoption. Pas inventer objectifs commerciaux tant que non confirmés.

@@ -3,6 +3,7 @@
 **Source:** crc-MotorParity.md
 
 ## Test: exact tested parity + no silent divergence
+
 **Purpose:** `R18`, `R19`, `R30`.
 **Input:** two identical `MotorResult`, `tolerance`, `left`, `right`.
 **Expected:** `checkMotorParity(left,right,tolerance?)` returns `[]` ; identical numeric + event + output + render + effect + safe-stop + scientific + conditions + tolerance ; `blocking`, `path`, `left`, `right`, `message`, `absoluteDiff`.
@@ -12,6 +13,7 @@
 **Inject:** `packages/core/src/parity.ts:checkMotorParity`
 
 ## Test: numeric tolerance + reject invalid
+
 **Purpose:** `R18`, `R19`.
 **Input:** numeric difference within + outside `tolerance`, negative + `NaN` + `Infinity` tolerance, invalid result shape.
 **Expected:** within tolerance `[]`, outside `MotorParityDiff[]` + `absoluteDiff`, reject invalid `tolerance` + invalid result, no silent divergence, explicit tolerance.
@@ -21,6 +23,7 @@
 **Inject:** `packages/core/src/parity.ts:checkMotorParity`
 
 ## Test: event + order + timing + value + threshold + safe-stop
+
 **Purpose:** `R10`, `R13`, `R15`, `R18`.
 **Input:** `overcurrent`, `overheat`, `safe-stop`, `safeStopReason`, event order, event time, event value, event threshold, safeStopActive + stopped.
 **Expected:** exact event diffs + order diffs + timing + value + threshold + `safe-stop` + `safeStopReason`, no silent divergence.
@@ -30,6 +33,7 @@
 **Inject:** `packages/core/src/parity.ts:checkMotorParity`
 
 ## Test: render + output + effect + conditions + scientific + implementation
+
 **Purpose:** `R18`, `R24`, `R26`, `R28`, `R29`.
 **Input:** same `MotorPrototype` + `MotorImplemented`, render + output + effect + safe-stop + scientific + conditions + version + tolerances + assumptions + limitations + calibration + physicalValidation.
 **Expected:** render + output + effect + numeric + event + scientific + safe-stop + tested scenario + conditions match ; `MotorView variant="prototype"` + `variant="implemented"`.

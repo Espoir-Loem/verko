@@ -1,3 +1,4 @@
+<!-- CRC: crc-RepoCI.md | R30, R32, R33 | Test: test-RepoCI.md -->
 # Repository, CI/CD, issues, daily Git, community updates, resource hygiene
 
 ## Source
@@ -42,7 +43,7 @@ git push
 
 Check at each new day + release + security review + dependency change + scheduled CI :
 
-- Skills `npx skills update -g -y`, `npx skills update -p -y`, `npx skills find`, `npx skills list`, `npx skills update --discover`, `npx skills update --prune` *(review first)*.
+- Skills `npx skills update -g -y`, `npx skills update -p -y`, `npx skills find`, `npx skills list`, `npx skills update --discover`, `npx skills update --prune` _(review first)_.
 - **graphify** `uv tool upgrade graphifyy`, `graphify install`, `graphify check-version`, `graphifyy` version + CVE + changelog.
 - **mini-spec** `~/.claude/bin/minispec check-version`, GitHub releases v4.1.1+, `mini-spec`, `minimap`, tool + skill version match + migration.
 - **Claude Code** version + update + releases + plugins + marketplace + MCP servers + settings + attribution + hooks + permissions + changelog.
@@ -70,7 +71,7 @@ Jobs / checks :
 12. prototype→implementation exact parity + screenshots + frames + event + output + effect + scenario replay
 13. 3D + 4D + rendering + animation + interactions + safe stop
 14. safety + hazard + fail-safe + emergency stop + risk + protected actions
-15. hygiene + quality + food safety + HACCP + traceability *(when applicable / rules provided)*
+15. hygiene + quality + food safety + HACCP + traceability _(when applicable / rules provided)_
 16. security + privacy + secrets + auth + permissions + sandbox + supply chain + audit
 17. performance per function + per scenario + per release + memory + RAM + tmp + process + render + simulation + build + bundle + latency p50/p95/p99 + throughput + scaling + regression budgets
 18. KPI UX + product + scientific + safety + hygiene + quality + reliability + agent + release
