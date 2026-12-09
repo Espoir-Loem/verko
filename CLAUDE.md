@@ -10,6 +10,21 @@ Verko : scientific prototyping + simulation + spacetime + exact prototype→impl
 - `TMPDIR`, `TEMP`, `TMP` outils = `tmp/<task>` ; pas `/tmp`. `mktemp` seulement avec template `mktemp -d "tmp/<task>.XXXXXX"` si autorisé ; sinon `mkdir`.
 - **Cleanup** tout ce qui n'est plus nécessaire, ne pas supprimer l'existant ; pas `rm -rf` large ; vérifier `realpath` sous `tmp`. Pas secrets.
 
+## RAM + tmp + resources
+
+- Apply global rules: no OOM, no tmp leftovers, no orphan processes, no unbounded reads/scans/outputs, no secret leaks, no unnecessary caches. `tmp/` project-private + `.gitignore` + per-task subdirs + cleanup + verify. `safe-run`. Check `free`, `df`, `ulimit`, `du`, `ps`, `git status`, `tmp`.
+- **Memory per function** : peak RSS + allocations + leak check + bounded scaling + output + cleanup ; no claim without measurement. Streaming + chunks + backpressure + timeout + cancellation + cleanup. Close renderer + simulator + agent + MCP + browser + workers. Limits `ulimit` + cgroup `MemoryMax` + `MemorySwapMax` + `CPUQuota` + `TasksMax` + `Node --max-old-space-size` + render + simulation + agent + session + cache + disk.
+- **Claude Code + OpenCode + community** : context + agents + tokens bounded ; compact ; no full repo ; graphify ; no unnecessary plugins / MCP / skills / hooks ; no AI attribution in commits. Skills + plugins + packages + community repos check updates + changelogs + security + license + breaking + tests + rollback. Preserve customizations.
+
+## Git + CI/CD + repo + issues + delivery
+
+- **GitHub flow** : repo `Espoir-Loem/verko`, public, `main` + **`develop`**, `origin`, `scratch` no. Branches `feature/`, `fix/`, `docs/`, `test/`, `perf/`, `chore/`, `release/`, `hotfix/`. PR small atomic ; protected `develop` + `main` ; `develop` staging ; `main` production. CODEOWNERS + review + required checks + no bypass + no AI attribution + no force push + no secrets. Conventional Commits.
+- **Every commit verified + reviewed + OK + pushed.** Nothing local only, nothing scratch, nothing unpushed. One function = one commit ; one block = one commit. `git pull --ff-only` + `git fetch` + `git push` + pull/push each new day + session + change. `git status`, `git diff`, `git log`, ahead/behind, worktrees, stash, stale, cleanup. Check community updates.
+- **CI** : format + lint + typecheck + unit + integration + e2e + visual + scientific + spacetime + parity + safety + hygiene + quality + accessibility + security + secrets + SBOM + license + perf per function + KPI + build + docs + migration + reliability + reproducibility + cross-platform + Node + browser + Tauri + mobile + web + MCP + agent + 3D / 4D + render + safe stop. `pnpm install --frozen-lockfile`, cache, `pnpm`, Turborepo, matrix, Playwright, Cargo, OIDC. Required checks + review + OK.
+- **CD** : `develop` staging + `main` production ; verified + reviewed + OK ; release automation + changesets + semver + migration + backup + rollback + canary + blue-green + health + smoke + monitoring + SLO + incident + runbook ; web + Tauri + mobile + MCP + plugins + docs ; signing + notarization + checksums + provenance + SBOM + GitHub releases + auto-updater ; protected environments + secrets + least privilege + approvals ; **no physical / dangerous / regulated action**.
+- **Repo** : LICENSE + README + CONTRIBUTING + CHANGELOG + SECURITY + CODE_OF_CONDUCT + CODEOWNERS + templates + `.gitignore` + `.gitattributes` + `.editorconfig` + `.nvmrc` + `packageManager` + `skills-lock` + `.minispec` + `.claude` + `.githooks` + tmp + artifacts ; protect secrets ; no generated scratch ; no stale ; backup + restore + retention.
+- **Issues** : issue + PR templates ; labels ; `bug`, `feature`, `research`, `design`, `scientific`, `spacetime`, `safety`, `quality`, `hygiene`, `security`, `perf`, `a11y`, `docs`, `infra`, `agent`, `P0`, `P1`, `P2`, `P3`, `blocked`, `needs-repro`, `needs-validation`, `good first issue` ; triage ; owner ; milestone ; project ; reproduction + expected + actual + environment + evidence + acceptance + risk + checks ; links `Rn` + CRC + Seq + tests + commits + PR ; security private ; close only verified + reviewed + OK + pushed + checks + KPI + docs + cleanup ; no secrets.
+
 ## Mandatory workflow
 
 1. Invoke **mini-spec** then **minimap** before any code.
