@@ -4,7 +4,8 @@ Racine de navigation. Chaque spec par feature pointe vers une capacité ; les su
 
 ## System: Verko Scientific Lab
 
-- [Noyau + produit `verko/1`, simulation scientifique, sécurité/qualité/hygiène, dashboard, types de projets](core.md) — premier livrable technique `@verko/core`, pure TS Node + browser ; périmètre produit complet construit par phases.
+- [MVP `motor` `overcurrent + overheat + safe-stop`, prototype→implementation parity](mvp-motor-safe-stop.md) — **premier release restreint** ; `@verko/core`, `verko/1`, `motorType="dc"`, scénario `overheatOvercurrentSafeStop`, outputs + events + KPI + replay + **3D + 4D** + safe-stop + exact tested parity + no physical validation ; pas food / robot / spacetime / GR / CD.
+- [Noyau + produit `verko/1`, simulation scientifique, sécurité/qualité/hygiène, dashboard, types de projets](core.md) — vision produit complète + premier livrable technique `@verko/core`, pure TS Node + browser ; périmètre construit par phases ; MVP `motor` canonique pour premier release.
 - [Prototypage avancé adaptatif, 3D / 4D / spacetime, parité implémentation](prototyping.md) — screens adaptatifs ; scènes ; timelines ; worldlines ; event intervals ; causalité ; reference frames ; interactions ; scenario replay ; prototype `verko/1` source de vérité ; tests + tolérances + parité.
 - [Delivery, Git + GitHub, TDD, atomic commits, SOLID/KISS, performance par fonction, KPI UX + produit](delivery.md) — tout changement commit + push ; une fonction = un commit ; un bloc = un commit ; aucun co-contributeur IA ; checks ; perf ; KPI.
 - [Qualité Google + grands labs, scientific + safety + hygiene, design sans défaut, innovation vérifiée](quality-standards.md) — verification + validation + reproducibility + review + KPI ; no known defects ; no AI slop / no AI-looking character/effect ; calibration + uncertainty + physical + regulatory + human validation.
