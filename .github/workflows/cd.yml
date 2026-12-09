@@ -1,0 +1,64 @@
+name: CD
+
+on:
+  push:
+    branches: [develop, main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/ci.yml
+
+  staging:
+    name: Deploy staging
+    needs: verify
+    if: github.ref == 'refs/heads/develop' && vars.VERKO_ENABLE_STAGING_CD == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require staging target and release inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${{ vars.VERKO_STAGING_DEPLOY_TARGET }}"
+          test -n "${{ vars.VERKO_STAGING_DEPLOY_WORKFLOW }}"
+          echo "Staging verified + reviewed + OK. Target + workflow configured. Add concrete deployment steps for Verko web / Tauri / mobile / MCP / docs."
+          echo "Required before enabling: smoke + health + rollback + monitoring + SLO + migration backup + restore + canary + artifacts + signing + permissions + secrets + owner + runbook."
+          echo "No physical / dangerous / regulated action."
+
+  production:
+    name: Deploy production
+    needs: verify
+    if: github.ref == 'refs/heads/main' && vars.VERKO_ENABLE_PRODUCTION_CD == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require production target, release inputs and approval
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${{ vars.VERKO_PRODUCTION_DEPLOY_TARGET }}"
+          test -n "${{ vars.VERKO_PRODUCTION_DEPLOY_WORKFLOW }}"
+          test "${{ vars.VERKO_PRODUCTION_RELEASE_OK }}" = "true"
+          echo "Production verified + reviewed + OK + approval. Target + workflow configured. Add concrete deployment steps for Verko web / Tauri / mobile / MCP / docs / release."
+          echo "Required before enabling: changesets + semver + changelog + SBOM + provenance + checksums + signing + notarization + canary + blue-green + health + smoke + rollback + backup + restore + monitoring + incident + approval + secrets + runbook."
+          echo "No physical / dangerous / regulated action."
