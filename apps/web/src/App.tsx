@@ -60,7 +60,11 @@ export default function App() {
   const [report, setReport] = useState("");
   const [history, setHistory] = useState<string[]>([]);
 
-  const validationError = useMemo(() => scenarioError(scenario), [scenario]);
+  const checkedProjectName = projectName.trim();
+  const validationError = useMemo(
+    () => scenarioError({ ...scenario, name: checkedProjectName }),
+    [checkedProjectName, scenario],
+  );
   const invalid = validationError !== null;
   const result = prototypeResult;
   const kpis = result ? motorKpis(result) : null;
@@ -90,16 +94,15 @@ export default function App() {
   }
 
   function runScenario() {
-    const parseError = scenarioError(scenario);
-    if (parseError) {
-      setError(parseError);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     setRunning(true);
     try {
       const checkedScenario = parseMotorScenario({
         ...scenario,
-        name: projectName.trim() || scenario.name,
+        name: checkedProjectName,
       });
       const prototype = simulateMotor(checkedScenario);
       const implemented = simulateMotor(checkedScenario);
@@ -139,6 +142,7 @@ export default function App() {
 
   function recover() {
     setScenario(resetScenario());
+    setProjectName("Projet moteur safe-stop");
     setError(null);
     setProjectCreated(true);
   }

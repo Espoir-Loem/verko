@@ -1,5 +1,5 @@
 // CRC: crc-App.md | Test: test-App.md | R24-R30
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   checkMotorParity,
@@ -148,5 +148,40 @@ describe("App create + run + adjust + reset + replay + inspect + safe-stop + KPI
     const broken = structuredClone(result);
     broken.samples[0]!.currentA = 999;
     expect(checkMotorParity(result, broken)).not.toEqual([]);
+  });
+});
+
+// CRC: crc-App.md | test-App.md | R24, R25, R30
+describe("regression: project name validation + recover", () => {
+  it("tracks projectName independently from scenario.name and recovers invalid input", async () => {
+    const user = userEvent.setup();
+    cleanup();
+    render(<App />);
+    const createButton = screen.getAllByRole("button", {
+      name: /Nouveau projet motor/i,
+    })[0];
+    if (!createButton) throw new Error("create button missing");
+    await user.click(createButton);
+
+    const projectName = screen.getAllByLabelText(/Nom du projet/i)[0];
+    if (!projectName) throw new Error("project name input missing");
+    const runButton = screen.getAllByRole("button", {
+      name: /Lancer le scénario/i,
+    })[0];
+    if (!runButton) throw new Error("run button missing");
+
+    await user.clear(projectName);
+    expect(runButton).toBeDisabled();
+    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
+
+    fireEvent.change(projectName, { target: { value: "x".repeat(121) } });
+    expect(runButton).toBeDisabled();
+    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
+
+    await user.click(
+      screen.getByRole("button", { name: /Corriger \+ récupérer \+ Recover/i }),
+    );
+    expect(runButton).toBeEnabled();
+    expect(screen.queryAllByRole("alert").length).toBe(0);
   });
 });
