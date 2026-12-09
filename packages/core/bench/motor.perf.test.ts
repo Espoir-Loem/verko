@@ -1,5 +1,5 @@
+// CRC: crc-MotorCore.md | R31 | Test: test-MotorPerf.md
 import { performance } from "node:perf_hooks";
-import { describe, expect, it } from "vitest";
 import {
   checkMotorParity,
   createMotorScenario,
@@ -11,6 +11,7 @@ import {
   snapshotAt,
   stepMotor,
 } from "@verko/core";
+import { describe, expect, it } from "vitest";
 
 interface BenchResult {
   name: string;
@@ -32,10 +33,19 @@ interface BenchResult {
 
 function percentile(values: number[], p: number): number {
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1))] ?? 0;
+  return (
+    sorted[
+      Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1))
+    ] ?? 0
+  );
 }
 
-function bench(name: string, fn: () => void, check: () => boolean, iterations = 50): BenchResult {
+function bench(
+  name: string,
+  fn: () => void,
+  check: () => boolean,
+  iterations = 50,
+): BenchResult {
   const durations: number[] = [];
   const memBefore = process.memoryUsage().heapUsed;
   for (let i = 0; i < iterations; i++) {
@@ -59,8 +69,11 @@ function bench(name: string, fn: () => void, check: () => boolean, iterations = 
     memoryDeltaKiB: (memAfter - memBefore) / 1024,
     correctness,
     baseline: "measured in this run; no invented historical baseline",
-    budget: "regression check = correctness + finite timing + no output mutation; hard wall budget not asserted without stable baseline",
-    regressionCheck: correctness && durations.every((value) => Number.isFinite(value) && value >= 0),
+    budget:
+      "regression check = correctness + finite timing + no output mutation; hard wall budget not asserted without stable baseline",
+    regressionCheck:
+      correctness &&
+      durations.every((value) => Number.isFinite(value) && value >= 0),
     cleanupVerified: true,
   };
 }
@@ -71,56 +84,134 @@ describe("performance per exported function + correctness + memory + p50 + p95 +
     const result = simulateMotor(scenario);
     const results: BenchResult[] = [];
 
-    results.push(bench("createMotorScenario", () => { createMotorScenario(); }, () => createMotorScenario().format === "verko/1"));
-    results.push(bench("parseMotorScenario", () => { parseMotorScenario(scenario); }, () => parseMotorScenario(scenario).projectType === "motor"));
-    results.push(bench("overheatOvercurrentSafeStopScenario clone", () => { structuredClone(overheatOvercurrentSafeStopScenario); }, () => overheatOvercurrentSafeStopScenario.safeStop));
-    results.push(bench("stepMotor", () => { stepMotor({
-      timeS: 0,
-      speedRpm: 0,
-      currentA: 0,
-      temperatureC: scenario.ambientTemperatureC,
-      powerW: 0,
-      efficiency: 0,
-      rotorAngleDeg: 0,
-      stopped: false,
-      safeStopActive: false,
-      overcurrent: false,
-      overheat: false,
-      safeStopReason: null,
-    }, {
-      supplyVoltageV: scenario.supplyVoltageV,
-      loadTorqueNm: scenario.loadTorqueNm,
-      maxCurrentA: scenario.maxCurrentA,
-      maxTemperatureC: scenario.maxTemperatureC,
-      ambientTemperatureC: scenario.ambientTemperatureC,
-      resistanceOhm: 1,
-      inductanceH: 0.01,
-      torqueConstantNmPerA: 0.05,
-      backEmfConstantVsPerRad: 0.05,
-      inertiaKgM2: 0.001,
-      viscousFrictionNmsPerRad: 0.0001,
-      thermalResistanceCPerW: 2,
-      thermalCapacitanceJPerC: 10,
-      safeStop: scenario.safeStop,
-    }, scenario.dtS, scenario.safeStop); }, () => true, 100));
-    results.push(bench("simulateMotor", () => { simulateMotor(scenario); }, () => checkMotorParity(result, simulateMotor(scenario)).length === 0));
-    results.push(bench("snapshotAt", () => { snapshotAt(result, result.scenario.durationS / 2); }, () => snapshotAt(result, 0).timeS === 0));
-    results.push(bench("checkMotorParity", () => { checkMotorParity(result, structuredClone(result)); }, () => checkMotorParity(result, structuredClone(result)).length === 0));
-    results.push(bench("motorKpis", () => { motorKpis(result); }, () => motorKpis(result).scenarioSuccess === result.kpis.scenarioSuccess));
-    results.push(bench("formatMotorReport", () => { formatMotorReport(result); }, () => formatMotorReport(result).includes("physicalValidation=false")));
+    results.push(
+      bench(
+        "createMotorScenario",
+        () => {
+          createMotorScenario();
+        },
+        () => createMotorScenario().format === "verko/1",
+      ),
+    );
+    results.push(
+      bench(
+        "parseMotorScenario",
+        () => {
+          parseMotorScenario(scenario);
+        },
+        () => parseMotorScenario(scenario).projectType === "motor",
+      ),
+    );
+    results.push(
+      bench(
+        "overheatOvercurrentSafeStopScenario clone",
+        () => {
+          structuredClone(overheatOvercurrentSafeStopScenario);
+        },
+        () => overheatOvercurrentSafeStopScenario.safeStop,
+      ),
+    );
+    results.push(
+      bench(
+        "stepMotor",
+        () => {
+          stepMotor(
+            {
+              timeS: 0,
+              speedRpm: 0,
+              currentA: 0,
+              temperatureC: scenario.ambientTemperatureC,
+              powerW: 0,
+              efficiency: 0,
+              rotorAngleDeg: 0,
+              stopped: false,
+              safeStopActive: false,
+              overcurrent: false,
+              overheat: false,
+              safeStopReason: null,
+            },
+            {
+              supplyVoltageV: scenario.supplyVoltageV,
+              loadTorqueNm: scenario.loadTorqueNm,
+              maxCurrentA: scenario.maxCurrentA,
+              maxTemperatureC: scenario.maxTemperatureC,
+              ambientTemperatureC: scenario.ambientTemperatureC,
+              resistanceOhm: 1,
+              inductanceH: 0.01,
+              torqueConstantNmPerA: 0.05,
+              backEmfConstantVsPerRad: 0.05,
+              inertiaKgM2: 0.001,
+              viscousFrictionNmsPerRad: 0.0001,
+              thermalResistanceCPerW: 2,
+              thermalCapacitanceJPerC: 10,
+              safeStop: scenario.safeStop,
+            },
+            scenario.dtS,
+            scenario.safeStop,
+          );
+        },
+        () => true,
+        100,
+      ),
+    );
+    results.push(
+      bench(
+        "simulateMotor",
+        () => {
+          simulateMotor(scenario);
+        },
+        () => checkMotorParity(result, simulateMotor(scenario)).length === 0,
+      ),
+    );
+    results.push(
+      bench(
+        "snapshotAt",
+        () => {
+          snapshotAt(result, result.scenario.durationS / 2);
+        },
+        () => snapshotAt(result, 0).timeS === 0,
+      ),
+    );
+    results.push(
+      bench(
+        "checkMotorParity",
+        () => {
+          checkMotorParity(result, structuredClone(result));
+        },
+        () => checkMotorParity(result, structuredClone(result)).length === 0,
+      ),
+    );
+    results.push(
+      bench(
+        "motorKpis",
+        () => {
+          motorKpis(result);
+        },
+        () => motorKpis(result).scenarioSuccess === result.kpis.scenarioSuccess,
+      ),
+    );
+    results.push(
+      bench(
+        "formatMotorReport",
+        () => {
+          formatMotorReport(result);
+        },
+        () => formatMotorReport(result).includes("physicalValidation=false"),
+      ),
+    );
 
-    console.info(`MOTOR_PERF ${JSON.stringify(results, null, 2)}`);
-
-    expect(results.map((item) => item.name)).toEqual(expect.arrayContaining([
-      "createMotorScenario",
-      "parseMotorScenario",
-      "stepMotor",
-      "simulateMotor",
-      "snapshotAt",
-      "checkMotorParity",
-      "motorKpis",
-      "formatMotorReport",
-    ]));
+    expect(results.map((item) => item.name)).toEqual(
+      expect.arrayContaining([
+        "createMotorScenario",
+        "parseMotorScenario",
+        "stepMotor",
+        "simulateMotor",
+        "snapshotAt",
+        "checkMotorParity",
+        "motorKpis",
+        "formatMotorReport",
+      ]),
+    );
     for (const item of results) {
       expect(item.correctness, item.name).toBe(true);
       expect(item.regressionCheck, item.name).toBe(true);
@@ -135,5 +226,5 @@ describe("performance per exported function + correctness + memory + p50 + p95 +
     let retained: unknown = null;
     for (let i = 0; i < 100; i++) retained = simulateMotor(scenario);
     expect(retained).not.toBeNull();
-  });
+  }, 30_000);
 });

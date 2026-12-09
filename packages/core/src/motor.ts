@@ -8,7 +8,10 @@ export const MOTOR_TYPE = "dc" as const;
 export const MOTOR_MODEL_VERSION = "1.0.0" as const;
 
 export type CalibrationStatus = "uncalibrated" | "calibrated" | "validated";
-export type SafeStopReason = "overcurrent" | "overheat" | "overcurrent + overheat";
+export type SafeStopReason =
+  | "overcurrent"
+  | "overheat"
+  | "overcurrent + overheat";
 export type MotorEventType = "overcurrent" | "overheat" | "safe-stop";
 
 export interface MotorScenario {
@@ -89,7 +92,14 @@ export interface MotorKpis {
   hygiene: { status: "not_applicable"; reason: string };
   measured: boolean;
   source: string;
-  unit: { speed: string; current: string; temperature: string; power: string; angle: string; time: string };
+  unit: {
+    speed: string;
+    current: string;
+    temperature: string;
+    power: string;
+    angle: string;
+    time: string;
+  };
   conditions: Record<string, unknown>;
 }
 
@@ -130,7 +140,9 @@ export interface MotorStep {
   events: MotorEvent[];
 }
 
-const finiteNumber = z.number().refine(Number.isFinite, "number must be finite");
+const finiteNumber = z
+  .number()
+  .refine(Number.isFinite, "number must be finite");
 
 const motorScenarioSchema = z
   .object({
@@ -152,10 +164,18 @@ const motorScenarioSchema = z
   .strict()
   .superRefine((value, ctx) => {
     if (value.dtS > value.durationS) {
-      ctx.addIssue({ code: "custom", message: "dtS must not exceed durationS", path: ["dtS"] });
+      ctx.addIssue({
+        code: "custom",
+        message: "dtS must not exceed durationS",
+        path: ["dtS"],
+      });
     }
     if (value.maxTemperatureC <= value.ambientTemperatureC) {
-      ctx.addIssue({ code: "custom", message: "maxTemperatureC must exceed ambientTemperatureC", path: ["maxTemperatureC"] });
+      ctx.addIssue({
+        code: "custom",
+        message: "maxTemperatureC must exceed ambientTemperatureC",
+        path: ["maxTemperatureC"],
+      });
     }
   });
 
@@ -176,25 +196,32 @@ const DEFAULT_SCENARIO = {
   uncertainty: 0.1,
 } satisfies MotorScenario;
 
-export function createMotorScenario(overrides: Partial<MotorScenario> = {}): MotorScenario {
-  return motorScenarioSchema.parse({ ...DEFAULT_SCENARIO, ...overrides }) as MotorScenario;
+export function createMotorScenario(
+  overrides: Partial<MotorScenario> = {},
+): MotorScenario {
+  return motorScenarioSchema.parse({
+    ...DEFAULT_SCENARIO,
+    ...overrides,
+  }) as MotorScenario;
 }
 
 export function parseMotorScenario(input: unknown): MotorScenario {
   return motorScenarioSchema.parse(input) as MotorScenario;
 }
 
-export const overheatOvercurrentSafeStopScenario: MotorScenario = createMotorScenario({
-  name: "overheatOvercurrentSafeStopScenario",
-  supplyVoltageV: 24,
-  loadTorqueNm: 0.5,
-  durationS: 10,
-  dtS: 0.001,
-  maxCurrentA: 3,
-  maxTemperatureC: 45,
-  ambientTemperatureC: 25,
-  safeStop: true,
-});
+// CRC: crc-MotorCore.md | R4
+export const overheatOvercurrentSafeStopScenario: MotorScenario =
+  createMotorScenario({
+    name: "overheatOvercurrentSafeStopScenario",
+    supplyVoltageV: 24,
+    loadTorqueNm: 0.5,
+    durationS: 10,
+    dtS: 0.001,
+    maxCurrentA: 3,
+    maxTemperatureC: 45,
+    ambientTemperatureC: 25,
+    safeStop: true,
+  });
 
 export function createInitialMotorState(ambientTemperatureC = 25): MotorState {
   assertFinite(ambientTemperatureC, "ambientTemperatureC");
@@ -215,7 +242,8 @@ export function createInitialMotorState(ambientTemperatureC = 25): MotorState {
 }
 
 function assertFinite(value: number, name: string): void {
-  if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`${name} must be a finite number`);
+  if (typeof value !== "number" || !Number.isFinite(value))
+    throw new Error(`${name} must be a finite number`);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -223,17 +251,33 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function validateState(state: MotorState): void {
-  if (typeof state !== "object" || state === null) throw new Error("state must be object");
-  for (const key of ["timeS", "speedRpm", "currentA", "temperatureC", "powerW", "efficiency", "rotorAngleDeg"] as const) {
+  if (typeof state !== "object" || state === null)
+    throw new Error("state must be object");
+  for (const key of [
+    "timeS",
+    "speedRpm",
+    "currentA",
+    "temperatureC",
+    "powerW",
+    "efficiency",
+    "rotorAngleDeg",
+  ] as const) {
     assertFinite(state[key], `state.${key}`);
   }
-  for (const key of ["stopped", "safeStopActive", "overcurrent", "overheat"] as const) {
-    if (typeof state[key] !== "boolean") throw new Error(`state.${key} must be boolean`);
+  for (const key of [
+    "stopped",
+    "safeStopActive",
+    "overcurrent",
+    "overheat",
+  ] as const) {
+    if (typeof state[key] !== "boolean")
+      throw new Error(`state.${key} must be boolean`);
   }
 }
 
 function validateParams(params: MotorParams): void {
-  if (typeof params !== "object" || params === null) throw new Error("params must be object");
+  if (typeof params !== "object" || params === null)
+    throw new Error("params must be object");
   const positiveKeys = [
     "maxCurrentA",
     "resistanceOhm",
@@ -248,61 +292,149 @@ function validateParams(params: MotorParams): void {
     assertFinite(params[key], `params.${key}`);
     if (params[key] <= 0) throw new Error(`params.${key} must be positive`);
   }
-  for (const key of ["supplyVoltageV", "loadTorqueNm", "viscousFrictionNmsPerRad", "maxTemperatureC", "ambientTemperatureC"] as const) {
+  for (const key of [
+    "supplyVoltageV",
+    "loadTorqueNm",
+    "viscousFrictionNmsPerRad",
+    "maxTemperatureC",
+    "ambientTemperatureC",
+  ] as const) {
     assertFinite(params[key], `params.${key}`);
   }
-  if (params.supplyVoltageV < 0) throw new Error("params.supplyVoltageV must not be negative");
-  if (params.loadTorqueNm < 0) throw new Error("params.loadTorqueNm must not be negative");
-  if (params.viscousFrictionNmsPerRad < 0) throw new Error("params.viscousFrictionNmsPerRad must not be negative");
-  if (params.maxTemperatureC <= params.ambientTemperatureC) throw new Error("params.maxTemperatureC must exceed ambientTemperatureC");
-  if (typeof params.safeStop !== "boolean") throw new Error("params.safeStop must be boolean");
+  if (params.supplyVoltageV < 0)
+    throw new Error("params.supplyVoltageV must not be negative");
+  if (params.loadTorqueNm < 0)
+    throw new Error("params.loadTorqueNm must not be negative");
+  if (params.viscousFrictionNmsPerRad < 0)
+    throw new Error("params.viscousFrictionNmsPerRad must not be negative");
+  if (params.maxTemperatureC <= params.ambientTemperatureC)
+    throw new Error("params.maxTemperatureC must exceed ambientTemperatureC");
+  if (typeof params.safeStop !== "boolean")
+    throw new Error("params.safeStop must be boolean");
 }
 
-function safeStopReason(overcurrent: boolean, overheat: boolean): SafeStopReason {
+function safeStopReason(
+  overcurrent: boolean,
+  overheat: boolean,
+): SafeStopReason {
   if (overcurrent && overheat) return "overcurrent + overheat";
   if (overcurrent) return "overcurrent";
   return "overheat";
 }
 
-function event(type: MotorEventType, timeS: number, value: number, threshold: number, reason: string, reasonForSafeStop: SafeStopReason | null): MotorEvent {
-  return { type, timeS, value, threshold, reason, safeStopReason: reasonForSafeStop };
+function event(
+  type: MotorEventType,
+  timeS: number,
+  value: number,
+  threshold: number,
+  reason: string,
+  reasonForSafeStop: SafeStopReason | null,
+): MotorEvent {
+  return {
+    type,
+    timeS,
+    value,
+    threshold,
+    reason,
+    safeStopReason: reasonForSafeStop,
+  };
 }
 
-function efficiencyFor(mechanicalPowerW: number, electricalPowerW: number): number {
+function efficiencyFor(
+  mechanicalPowerW: number,
+  electricalPowerW: number,
+): number {
   if (electricalPowerW <= 1e-12) return 0;
   return clamp(mechanicalPowerW / electricalPowerW, 0, 1);
 }
 
-export function stepMotor(state: MotorState, params: MotorParams, dtS: number, safeStop: boolean = params.safeStop): MotorStep {
+export function stepMotor(
+  state: MotorState,
+  params: MotorParams,
+  dtS: number,
+  safeStop: boolean = params.safeStop,
+): MotorStep {
   validateState(state);
   validateParams(params);
   assertFinite(dtS, "dtS");
   if (dtS <= 0) throw new Error("dtS must be positive");
 
+  if (state.safeStopActive || state.stopped) {
+    const nextTimeS = state.timeS + dtS;
+    const coolingW =
+      (state.temperatureC - params.ambientTemperatureC) /
+      params.thermalResistanceCPerW;
+    const nextTemperatureC =
+      state.temperatureC - (coolingW * dtS) / params.thermalCapacitanceJPerC;
+    assertFinite(nextTemperatureC, "simulation output temperatureC");
+    return {
+      state: {
+        ...state,
+        timeS: nextTimeS,
+        speedRpm: 0,
+        currentA: 0,
+        temperatureC: Math.max(0, nextTemperatureC),
+        powerW: 0,
+        efficiency: 0,
+        stopped: true,
+        safeStopActive: true,
+        overcurrent: false,
+        overheat: false,
+        safeStopReason: state.safeStopReason,
+      },
+      events: [],
+    };
+  }
+
   const omegaRadS = (state.speedRpm * 2 * Math.PI) / 60;
-  const voltageApplied = state.safeStopActive || state.stopped ? 0 : params.supplyVoltageV;
+  const voltageApplied =
+    state.safeStopActive || state.stopped ? 0 : params.supplyVoltageV;
   const nextTimeS = state.timeS + dtS;
 
-  const dCurrent = (voltageApplied - params.resistanceOhm * state.currentA - params.backEmfConstantVsPerRad * omegaRadS) / params.inductanceH;
-  const dOmega = (params.torqueConstantNmPerA * state.currentA - params.viscousFrictionNmsPerRad * omegaRadS - params.loadTorqueNm) / params.inertiaKgM2;
+  const dCurrent =
+    (voltageApplied -
+      params.resistanceOhm * state.currentA -
+      params.backEmfConstantVsPerRad * omegaRadS) /
+    params.inductanceH;
+  const dOmega =
+    (params.torqueConstantNmPerA * state.currentA -
+      params.viscousFrictionNmsPerRad * omegaRadS -
+      params.loadTorqueNm) /
+    params.inertiaKgM2;
   const heatW = state.currentA * state.currentA * params.resistanceOhm;
-  const coolingW = (state.temperatureC - params.ambientTemperatureC) / params.thermalResistanceCPerW;
+  const coolingW =
+    (state.temperatureC - params.ambientTemperatureC) /
+    params.thermalResistanceCPerW;
   const dTemperature = (heatW - coolingW) / params.thermalCapacitanceJPerC;
 
   const nextCurrentA = state.currentA + dCurrent * dtS;
   const nextOmegaRadS = omegaRadS + dOmega * dtS;
   const nextSpeedRpm = (nextOmegaRadS * 60) / (2 * Math.PI);
   const nextTemperatureC = state.temperatureC + dTemperature * dtS;
-  const nextRotorAngleDeg = (state.rotorAngleDeg + (nextOmegaRadS * dtS * 180) / Math.PI) % 360;
+  const nextRotorAngleDeg =
+    (state.rotorAngleDeg + (nextOmegaRadS * dtS * 180) / Math.PI) % 360;
 
   const electricalPowerW = Math.max(0, voltageApplied * nextCurrentA);
-  const mechanicalPowerW = Math.max(0, params.torqueConstantNmPerA * nextCurrentA * nextOmegaRadS - params.viscousFrictionNmsPerRad * nextOmegaRadS * nextOmegaRadS);
+  const mechanicalPowerW = Math.max(
+    0,
+    params.torqueConstantNmPerA * nextCurrentA * nextOmegaRadS -
+      params.viscousFrictionNmsPerRad * nextOmegaRadS * nextOmegaRadS,
+  );
   const powerW = electricalPowerW;
   const efficiency = efficiencyFor(mechanicalPowerW, electricalPowerW);
 
-  const values = [nextTimeS, nextCurrentA, nextSpeedRpm, nextTemperatureC, nextRotorAngleDeg, powerW, efficiency];
+  const values = [
+    nextTimeS,
+    nextCurrentA,
+    nextSpeedRpm,
+    nextTemperatureC,
+    nextRotorAngleDeg,
+    powerW,
+    efficiency,
+  ];
   for (const value of values) assertFinite(value, "simulation output");
-  if (nextTemperatureC < 0) throw new Error("simulation output temperatureC must not be negative");
+  if (nextTemperatureC < 0)
+    throw new Error("simulation output temperatureC must not be negative");
 
   const overcurrent = nextCurrentA > params.maxCurrentA;
   const overheat = nextTemperatureC > params.maxTemperatureC;
@@ -312,11 +444,35 @@ export function stepMotor(state: MotorState, params: MotorParams, dtS: number, s
   const hazard = overcurrent || overheat;
   const safeStopEnabled = safeStop && params.safeStop;
   const safeStopActive = wasSafeStopActive || (safeStopEnabled && hazard);
-  const reason = wasSafeStopActive ? state.safeStopReason : hazard ? safeStopReason(overcurrent, overheat) : null;
+  const reason = wasSafeStopActive
+    ? state.safeStopReason
+    : hazard
+      ? safeStopReason(overcurrent, overheat)
+      : null;
   const emitted: MotorEvent[] = [];
 
-  if (overcurrent && !wasOvercurrent) emitted.push(event("overcurrent", nextTimeS, nextCurrentA, params.maxCurrentA, "overcurrent", reason ?? "overcurrent"));
-  if (overheat && !wasOverheat) emitted.push(event("overheat", nextTimeS, nextTemperatureC, params.maxTemperatureC, "overheat", reason ?? "overheat"));
+  if (overcurrent && !wasOvercurrent)
+    emitted.push(
+      event(
+        "overcurrent",
+        nextTimeS,
+        nextCurrentA,
+        params.maxCurrentA,
+        "overcurrent",
+        reason ?? "overcurrent",
+      ),
+    );
+  if (overheat && !wasOverheat)
+    emitted.push(
+      event(
+        "overheat",
+        nextTimeS,
+        nextTemperatureC,
+        params.maxTemperatureC,
+        "overheat",
+        reason ?? "overheat",
+      ),
+    );
   if (safeStopActive && !wasSafeStopActive) {
     emitted.push(
       event(
@@ -332,12 +488,14 @@ export function stepMotor(state: MotorState, params: MotorParams, dtS: number, s
 
   const nextState: MotorState = {
     timeS: nextTimeS,
-    speedRpm: nextSpeedRpm,
-    currentA: nextCurrentA,
+    speedRpm: safeStopActive ? 0 : nextSpeedRpm,
+    currentA: safeStopActive ? 0 : nextCurrentA,
     temperatureC: nextTemperatureC,
-    powerW,
-    efficiency,
-    rotorAngleDeg: ((nextRotorAngleDeg % 360) + 360) % 360,
+    powerW: safeStopActive ? 0 : powerW,
+    efficiency: safeStopActive ? 0 : efficiency,
+    rotorAngleDeg: safeStopActive
+      ? state.rotorAngleDeg
+      : ((nextRotorAngleDeg % 360) + 360) % 360,
     stopped: safeStopActive,
     safeStopActive,
     overcurrent,
@@ -416,12 +574,19 @@ export function simulateMotor(input: MotorScenario): MotorResult {
 import { motorKpis, motorKpisFromPartial } from "./kpi.js";
 
 export function snapshotAt(result: MotorResult, timeS: number): MotorSnapshot {
-  if (typeof result !== "object" || result === null || !Array.isArray(result.samples) || result.samples.length === 0) throw new Error("result.samples must be non-empty");
+  if (
+    typeof result !== "object" ||
+    result === null ||
+    !Array.isArray(result.samples) ||
+    result.samples.length === 0
+  )
+    throw new Error("result.samples must be non-empty");
   assertFinite(timeS, "timeS");
   const durationS = result.samples.at(-1)?.timeS ?? 0;
   const clampedTimeS = clamp(timeS, 0, durationS);
   let selected = result.samples[0];
-  if (selected === undefined) throw new Error("result.samples must be non-empty");
+  if (selected === undefined)
+    throw new Error("result.samples must be non-empty");
   for (const sample of result.samples) {
     if (sample.timeS <= clampedTimeS + 1e-12) selected = sample;
     else break;
@@ -429,6 +594,7 @@ export function snapshotAt(result: MotorResult, timeS: number): MotorSnapshot {
   return { ...selected };
 }
 
+// CRC: crc-MotorCore.md | R22
 export function formatMotorReport(result: MotorResult): string {
   const kpis = motorKpis(result);
   const snapshot = snapshotAt(result, result.scenario.durationS);

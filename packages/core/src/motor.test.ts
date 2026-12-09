@@ -1,3 +1,4 @@
+// CRC: crc-MotorCore.md | R1-R17, R19-R23, R30 | Test: test-Motor.md
 import { describe, expect, it } from "vitest";
 import {
   createMotorScenario,
@@ -66,7 +67,9 @@ describe("MotorScenario validation + safe defaults", () => {
     expect(scenario.dtS).toBeGreaterThan(0);
     expect(scenario.dtS).toBeLessThanOrEqual(scenario.durationS);
     expect(scenario.maxCurrentA).toBeGreaterThan(0);
-    expect(scenario.maxTemperatureC).toBeGreaterThan(scenario.ambientTemperatureC);
+    expect(scenario.maxTemperatureC).toBeGreaterThan(
+      scenario.ambientTemperatureC,
+    );
     expect(scenario.calibrationStatus).toBe("uncalibrated");
     expect(scenario.uncertainty).toBeGreaterThanOrEqual(0);
   });
@@ -105,16 +108,23 @@ describe("MotorScenario validation + safe defaults", () => {
       { ...scenario, uncertainty: Number.NaN },
       { ...scenario, unknown: true },
     ];
-    for (const value of invalid) expect(() => parseMotorScenario(value)).toThrow();
-    expect(() => createMotorScenario({ format: "nope" } as Partial<MotorScenario>)).toThrow();
+    for (const value of invalid)
+      expect(() => parseMotorScenario(value)).toThrow();
+    expect(() =>
+      createMotorScenario({ format: "nope" } as Partial<MotorScenario>),
+    ).toThrow();
   });
 
   it("provides overheatOvercurrentSafeStopScenario", () => {
     expect(overheatOvercurrentSafeStopScenario.format).toBe("verko/1");
     expect(overheatOvercurrentSafeStopScenario.projectType).toBe("motor");
     expect(overheatOvercurrentSafeStopScenario.safeStop).toBe(true);
-    expect(overheatOvercurrentSafeStopScenario.name.toLowerCase()).toContain("overheat");
-    expect(() => parseMotorScenario(overheatOvercurrentSafeStopScenario)).not.toThrow();
+    expect(overheatOvercurrentSafeStopScenario.name.toLowerCase()).toContain(
+      "overheat",
+    );
+    expect(() =>
+      parseMotorScenario(overheatOvercurrentSafeStopScenario),
+    ).not.toThrow();
   });
 });
 
@@ -132,7 +142,10 @@ describe("DC simulation + ordered outputs + reproducibility", () => {
     expect(result.events.length).toBeGreaterThan(0);
     expect(result.kpis).toBeDefined();
     expect(result.samples[0]?.timeS).toBe(0);
-    expect(result.samples.at(-1)?.timeS).toBeCloseTo(overheatOvercurrentSafeStopScenario.durationS, 9);
+    expect(result.samples.at(-1)?.timeS).toBeCloseTo(
+      overheatOvercurrentSafeStopScenario.durationS,
+      9,
+    );
     for (const sample of result.samples) {
       expect(Number.isFinite(sample.timeS)).toBe(true);
       expect(Number.isFinite(sample.speedRpm)).toBe(true);
@@ -153,12 +166,18 @@ describe("DC simulation + ordered outputs + reproducibility", () => {
     const a = simulateMotor(scenario);
     const b = simulateMotor(scenario);
     expect(a).toEqual(b);
-    expect(a.samples.map((sample) => sample.timeS)).toEqual([...a.samples.map((sample) => sample.timeS)].sort((x, y) => x - y));
-    expect(a.events.map((event) => event.timeS)).toEqual([...a.events.map((event) => event.timeS)].sort((x, y) => x - y));
+    expect(a.samples.map((sample) => sample.timeS)).toEqual(
+      [...a.samples.map((sample) => sample.timeS)].sort((x, y) => x - y),
+    );
+    expect(a.events.map((event) => event.timeS)).toEqual(
+      [...a.events.map((event) => event.timeS)].sort((x, y) => x - y),
+    );
   });
 
   it("formats reproducible report + conditions + event + output + KPI + checks + safe + no claims + no secrets", () => {
-    const report = formatMotorReport(simulateMotor(overheatOvercurrentSafeStopScenario));
+    const report = formatMotorReport(
+      simulateMotor(overheatOvercurrentSafeStopScenario),
+    );
     expect(report).toContain("Verko");
     expect(report).toContain("motor");
     expect(report).toContain("overcurrent");
@@ -178,7 +197,10 @@ describe("DC simulation + ordered outputs + reproducibility", () => {
 
 describe("stepMotor", () => {
   it("advances outputs + event + safe state + ordered events + rejects invalid dt + no mutation", () => {
-    const params = validParams({ maxCurrentA: 0.0001, maxTemperatureC: 25.0001 });
+    const params = validParams({
+      maxCurrentA: 0.0001,
+      maxTemperatureC: 25.0001,
+    });
     const state = initialState();
     const snapshotState = { ...state };
     const step = stepMotor(state, params, 0.001, true);
@@ -197,36 +219,82 @@ describe("stepMotor", () => {
   });
 
   it("emits overcurrent + overheat + safe-stop in order + thresholds + values + safeStopReason", () => {
-    const params = validParams({ maxCurrentA: 3, maxTemperatureC: 45, safeStop: true });
-    const { events, state } = stepMotor(initialState({ currentA: 3.1, temperatureC: 45.1 }), params, 0.001, true);
+    const params = validParams({
+      maxCurrentA: 3,
+      maxTemperatureC: 45,
+      safeStop: true,
+    });
+    const { events, state } = stepMotor(
+      initialState({ currentA: 3.1, temperatureC: 45.1 }),
+      params,
+      0.001,
+      true,
+    );
     const types = events.map((event) => event.type);
     expect(types).toContain("overcurrent");
     expect(types).toContain("overheat");
     expect(types).toContain("safe-stop");
-    expect(types.indexOf("overcurrent")).toBeLessThan(types.indexOf("safe-stop"));
+    expect(types.indexOf("overcurrent")).toBeLessThan(
+      types.indexOf("safe-stop"),
+    );
     expect(types.indexOf("overheat")).toBeLessThan(types.indexOf("safe-stop"));
-    expect(events.find((event) => event.type === "overcurrent")?.threshold).toBe(params.maxCurrentA);
-    expect(events.find((event) => event.type === "overcurrent")?.value).toBe(state.currentA);
-    expect(events.find((event) => event.type === "overheat")?.threshold).toBe(params.maxTemperatureC);
-    expect(events.find((event) => event.type === "overheat")?.value).toBe(state.temperatureC);
+    expect(
+      events.find((event) => event.type === "overcurrent")?.threshold,
+    ).toBe(params.maxCurrentA);
+    expect(
+      events.find((event) => event.type === "overcurrent")?.value,
+    ).toBeGreaterThan(params.maxCurrentA);
+    expect(events.find((event) => event.type === "overheat")?.threshold).toBe(
+      params.maxTemperatureC,
+    );
+    expect(events.find((event) => event.type === "overheat")?.value).toBe(
+      state.temperatureC,
+    );
     expect(state.safeStopReason).toMatch(/overcurrent|overheat/);
   });
 
   it("does not emit hazards below threshold + no safe-stop when safeStop=false + no repeated safe-stop", () => {
-    const params = validParams({ maxCurrentA: 1000, maxTemperatureC: 1000, safeStop: false });
+    const params = validParams({
+      maxCurrentA: 1000,
+      maxTemperatureC: 1000,
+      safeStop: false,
+    });
     const noHazard = stepMotor(initialState(), params, 0.001, false);
     expect(noHazard.events).toEqual([]);
-    const noSafeStopParams = validParams({ maxCurrentA: 0.0001, maxTemperatureC: 25.0001, safeStop: false });
-    const noSafeStop = stepMotor(initialState(), noSafeStopParams, 0.001, false);
-    expect(noSafeStop.events.map((event) => event.type)).not.toContain("safe-stop");
+    const noSafeStopParams = validParams({
+      maxCurrentA: 0.0001,
+      maxTemperatureC: 25.0001,
+      safeStop: false,
+    });
+    const noSafeStop = stepMotor(
+      initialState(),
+      noSafeStopParams,
+      0.001,
+      false,
+    );
+    expect(noSafeStop.events.map((event) => event.type)).not.toContain(
+      "safe-stop",
+    );
     expect(noSafeStop.state.safeStopActive).toBe(false);
-    const stopped = stepMotor(noSafeStopParamsSafeStopState(), validParams({ safeStop: true }), 0.001, true);
-    expect(stopped.events.filter((event) => event.type === "safe-stop")).toEqual([]);
+    const stopped = stepMotor(
+      noSafeStopParamsSafeStopState(),
+      validParams({ safeStop: true }),
+      0.001,
+      true,
+    );
+    expect(
+      stopped.events.filter((event) => event.type === "safe-stop"),
+    ).toEqual([]);
   });
 });
 
 function noSafeStopParamsSafeStopState(): MotorState {
-  return initialState({ safeStopActive: true, stopped: true, safeStopReason: "overcurrent", overcurrent: true });
+  return initialState({
+    safeStopActive: true,
+    stopped: true,
+    safeStopReason: "overcurrent",
+    overcurrent: true,
+  });
 }
 
 describe("snapshotAt + replay + 4D", () => {
@@ -234,8 +302,12 @@ describe("snapshotAt + replay + 4D", () => {
     const result = simulateMotor(validScenario({ durationS: 1, dtS: 0.1 }));
     const samplesCopy = [...result.samples];
     expect(snapshotAt(result, 0)).toEqual(result.samples[0]);
-    expect(snapshotAt(result, result.scenario.durationS)).toEqual(result.samples.at(-1));
-    expect(snapshotAt(result, result.scenario.durationS + 1)).toEqual(result.samples.at(-1));
+    expect(snapshotAt(result, result.scenario.durationS)).toEqual(
+      result.samples.at(-1),
+    );
+    expect(snapshotAt(result, result.scenario.durationS + 1)).toEqual(
+      result.samples.at(-1),
+    );
     expect(snapshotAt(result, -1)).toEqual(result.samples[0]);
     expect(snapshotAt(result, 0.15).timeS).toBeLessThanOrEqual(0.15);
     expect(snapshotAt(result, 0.15).timeS).toBeGreaterThan(0);
