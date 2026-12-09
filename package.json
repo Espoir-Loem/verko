@@ -1,0 +1,47 @@
+{
+  "name": "verko",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "format": "biome check --write .",
+    "lint": "turbo run lint && biome check .",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:unit": "vitest run packages/core/src apps/web/src",
+    "test:scientific": "vitest run packages/core/src/motor.test.ts",
+    "test:parity": "vitest run packages/core/src/parity.test.ts apps/web/src/App.test.tsx",
+    "test:safety": "vitest run packages/core/src/motor.test.ts packages/core/src/kpi.test.ts",
+    "test:kpi": "vitest run packages/core/src/kpi.test.ts apps/web/src/App.test.tsx",
+    "test:render": "vitest run apps/web/src",
+    "test:a11y": "vitest run apps/web/src",
+    "test:reliability": "vitest run packages/core/src apps/web/src",
+    "test:reproducibility": "vitest run packages/core/src/motor.test.ts",
+    "test:migration": "vitest run packages/core/src",
+    "test:security": "vitest run packages/core/src apps/web/src",
+    "test:perf": "vitest run packages/core/bench",
+    "test:e2e": "playwright test",
+    "build": "turbo run build",
+    "check": "pnpm format && pnpm lint && pnpm typecheck && pnpm test && pnpm test:scientific && pnpm test:parity && pnpm test:safety && pnpm test:kpi && pnpm test:perf && pnpm build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.8",
+    "@playwright/test": "^1.57.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.19.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.1",
+    "turbo": "^2.6.3",
+    "jsdom": "^27.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "vitest": "^4.0.8"
+  }
+}
