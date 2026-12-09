@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [develop, main]
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Repository invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git diff --check
+          git diff-tree --check -r HEAD
+
+          if find tmp -maxdepth 3 -type f -print -quit 2>/dev/null | grep .; then
+            echo "tmp leftovers" >&2
+            find tmp -maxdepth 3 -type f -print 2>/dev/null | head -50 >&2
+            exit 1
+          fi
+
+          if [ -n "$(git ls-files tmp | head -1)" ]; then
+            echo "tmp committed" >&2
+            git ls-files tmp | head -50 >&2
+            exit 1
+          fi
+
+          if git log -1 --format=%B | grep -iE 'Co-Authored-By|Co-authored-by|Assisted-by|Generated-with|Generated-by|Claude Code|OpenCode|Claude|ChatGPT|Copilot|Cursor|Codex|Gemini|Aider'; then
+            echo "AI contributor attribution found in commit message" >&2
+            exit 1
+          fi
+
+          if find . -path './.git' -prune -o -type f -print0 \
+            | xargs -0 grep -lE '(gho_[A-Za-z0-9_]+|ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+|ANTHROPIC_API_KEY=|OPENAI_API_KEY=|GITHUB_TOKEN=|GH_TOKEN=)' 2>/dev/null \
+            | head -20 | grep .; then
+            echo "secret scan failed; matching content intentionally not printed" >&2
+            exit 1
+          fi
+
+      - name: Check community updates
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Community update checks for new days / releases are required."
+          echo "Skills, graphify, mini-spec, Claude Code, OpenCode, plugins, MCP, pnpm packages, Actions, community repos: review changelogs + breaking + security + license + tests + rollback."
+          echo "Check only here; applying community updates requires explicit review + verified + reviewed + OK."
+
+      - name: Setup Node.js 22
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Enable pnpm
+        if: hashFiles('package.json') != ''
+        shell: bash
+        run: corepack enable
+
+      - name: Install locked dependencies
+        if: hashFiles('package.json') != ''
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Verification
+        if: hashFiles('package.json') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          checks=(
+            format
+            lint
+            typecheck
+            test
+            test:integration
+            test:e2e
+            test:visual
+            test:a11y
+            test:scientific
+            test:spacetime
+            test:parity
+            test:safety
+            test:hygiene
+            test:quality
+            test:security
+            test:perf
+            test:kpi
+            test:build
+            build
+            docs
+            migration
+            reliability
+            reproducibility
+            cross-platform
+            mcp
+            agent
+            render
+          )
+          for check in "${checks[@]}"; do
+            pnpm --if-present run "$check"
+          done
+          if [ -d src ] && [ -x "$(command -v minispec)" ]; then minispec validate; fi
