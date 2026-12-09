@@ -86,6 +86,11 @@ jobs:
         shell: bash
         run: pnpm audit --audit-level=high
 
+      - name: Install Playwright browsers
+        if: hashFiles('package.json') != ''
+        shell: bash
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Verification
         if: hashFiles('package.json') != ''
         shell: bash
