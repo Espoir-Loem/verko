@@ -2,7 +2,7 @@
 
 **Simulation scientifique + prototypage Figma-like + espace + temps + validation sécurité / hygiène / qualité, multi-projets, exact prototype→implementation parity.** Application UI + docs **français** ; code + format + API **anglais**.
 
-**État : Spec Phase.** Pas d'app runtime ni CI/CD vérifiée encore. Aucun check vert inventé. No known defects ne peut être affirmé avant tests + review + validation + scientific + safety + hygiene + perf + KPI + release. Nom **Verko**; repo `Espoir-Loem/verko`, public ; `develop` + `main` ; branche `main` actuellement utilisée pour scaffolding ; `origin`.
+**État : MVP `motor`, implementation + checks verified local.** Scénario `overcurrent + overheat + safe-stop`, `@verko/core`, `verko/1`, prototype→implementation parity + adaptive + **3D + 4D replay** + safe + KPI + responsive + accessibility + reduced-motion + scientific honesty. **Checks verts locaux** : format + lint(diagnostic-level=error) + typecheck + test + scientific + parity + safety + KPI + perf + E2E + build + `pnpm audit`. **Full Biome warnings** restants + Gaps + remote CI/PR + revue + release + physical + certification pending. **No known P0/P1** est affirmé sans review + external validation. Nom **Verko**; repo `Espoir-Loem/verko`, public ; `develop` + `main` ; branche `feature/motor-safe-stop-mvp` ; `origin`.
 
 ## Ce que Verko vise
 

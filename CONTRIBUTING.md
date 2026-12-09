@@ -1,3 +1,4 @@
+<!-- CRC: crc-RepoCI.md | R30, R33 | Test: test-RepoCI.md -->
 # Contribuer à Verko
 
 ## Langue + noms
@@ -86,4 +87,4 @@ pnpm build
 ~/.claude/bin/minispec validate
 ```
 
-*Commands are contracts; don't claim green unrun. In current repo no app package checks are configured yet.*
+_Commands are contracts; don't claim green unrun. In current repo no app package checks are configured yet._

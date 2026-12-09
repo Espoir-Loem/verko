@@ -14,7 +14,7 @@ Racine de navigation. Chaque spec par feature pointe vers une capacité ; les su
 
 ## Summary specs
 
-*(aucune pour l'instant)*
+_(aucune pour l'instant)_
 
 ## Cross-cutting themes
 
@@ -32,8 +32,8 @@ Racine de navigation. Chaque spec par feature pointe vers une capacité ; les su
 
 ## In-flight migrations
 
-*(aucune)*
+_(aucune)_
 
 ## Deleted
 
-*(aucune)*
+_(aucune)_
