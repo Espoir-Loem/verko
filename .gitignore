@@ -1,2 +1,40 @@
-.minispec/backup
+# Verko scratch
 tmp/
+.tmp/
+.cache/
+.turbo/
+node_modules/
+dist/
+build/
+out/
+target/
+coverage/
+playwright-report/
+test-results/
+artifacts/
+*.log
+*.tsbuildinfo
+
+# Secrets + local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.sqlite
+*.sqlite3
+*.db
+
+# System scratch never belongs in repo
+.tmp
+
+# Mini-spec local backup
+.minispec/backup
+
+# OS
+.DS_Store
+Thumbs.db
