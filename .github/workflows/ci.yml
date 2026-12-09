@@ -80,6 +80,11 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
+      - name: Check known vulnerabilities
+        if: hashFiles('package.json') != ''
+        shell: bash
+        run: pnpm audit --audit-level=high
+
       - name: Verification
         if: hashFiles('package.json') != ''
         shell: bash

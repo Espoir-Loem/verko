@@ -11,14 +11,16 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "lint": "biome check .",
+    "lint": "biome check . --diagnostic-level=error",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "zod": "^4.1.12"
+    "zod": "4.6.7"
   }
 }
