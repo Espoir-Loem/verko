@@ -48,7 +48,7 @@ jobs:
             exit 1
           fi
 
-          if find . -path './.git' -prune -o -type f -print0 \
+          if find . -path './.git' -prune -o -path './.github/workflows/ci.yml' -prune -o -type f -print0 \
             | xargs -0 grep -lE '(gho_[A-Za-z0-9_]+|ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+|ANTHROPIC_API_KEY=|OPENAI_API_KEY=|GITHUB_TOKEN=|GH_TOKEN=)' 2>/dev/null \
             | head -20 | grep .; then
             echo "secret scan failed; matching content intentionally not printed" >&2
