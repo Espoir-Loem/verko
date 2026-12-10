@@ -1,6 +1,6 @@
 # Seq: motor `overcurrent + overheat + safe-stop`, prototype→implementation parity
 
-**Requirements:** R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18, R20, R24, R29
+**Requirements:** R6-18, R20, R24, R29, R34-38
 
 ## 1. Create + run prototype
 
@@ -46,4 +46,6 @@
 3.1. `overcurrent` + `overheat` + `safe-stop` are simulated checks.
 3.2. Real physical validation requires measurements + calibration + uncertainty + safe + safety + hygiene + quality + expert + approval + limits + stop + recovery + verification.
 3.3. Real motor `safe-stop` cannot be tested automatically here.
+3.4. `MotorResult.calibration` + `motorKpis.quality.uncertaintyBudget` preserve `calibrationStatus`, `uncertainty`, `conditions`, `assumptions`, `limitations`, `version`, `reproducible`, `scientific`, `safe`, `quality`, `render`, `effect`, `output`, `event`, `KPI`, `safe-stop`, `format`, `projectType`, `motorType`, `scenario`, `kpis`, `samples`, `events`, `overcurrent`, `overheat`, `safeStopReason`, `safeStopActive`, `stopped`, `safeStop`, `render`, `effect`, `output`, `event`, `conditions`, `tolerances`, `calibrationRequired`, `validationRequired`, `notCertified`, `physicalValidation=false`, `hygiene N/A`.
+3.5. `formatMotorReport` renders `calibration` + `uncertaintyBudget`; `checkMotorParity` compares them with explicit `tolerance`, no silent divergence, `MotorParityDiff[]`, `blocking`, `mismatch`, no invented + no physical + no certified + no real measurement + no independent + no expert + no dangerous + no regulated + no certification.
 ```
