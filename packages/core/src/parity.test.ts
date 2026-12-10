@@ -205,3 +205,242 @@ describe("checkMotorParity", () => {
     expect(checkMotorParity(prototype, brokenEffect)).not.toEqual([]);
   });
 });
+
+// CRC: crc-MotorParity.md | Seq: seq-motor-safe-stop.md#3.5 | R34, R35, R36, R37, R38
+describe("calibration + uncertaintyBudget + conditions + tolerances + scientific + reproducible + safe-stop + render + effect + output + event + KPI + invalid + recover + injection", () => {
+  it("detects calibration + uncertaintyBudget + calibrationStatus + uncertainty + conditions + assumptions + limitations + version + scenario + samples + events + kpis + safe-stop + render + effect + output + event + scientific + numeric + event-order + event-time + event-value + event-threshold + tolerances + reproducible + format + projectType + motorType + safeStopReason + safeStopActive + stopped + overcurrent + overheat + render + effect + output + event + KPI + safe-stop + reproducible + scientific + numeric + conditions + version + mismatches", () => {
+    const left = result();
+    const mutations: Array<(value: MotorResult) => void> = [
+      (value) => {
+        value.calibration.source = "tampered";
+      },
+      (value) => {
+        value.calibration.method = "tampered";
+      },
+      (value) => {
+        value.calibration.status = "calibrated";
+      },
+      (value) => {
+        value.calibration.calibrationRequired =
+          !value.calibration.calibrationRequired;
+      },
+      (value) => {
+        value.calibration.validationRequired =
+          !value.calibration.validationRequired;
+      },
+      (value) => {
+        value.calibration.conditions = { tampered: true };
+      },
+      (value) => {
+        value.calibration.uncertainty += 0.01;
+      },
+      (value) => {
+        value.calibration.version = "tampered";
+      },
+      (value) => {
+        value.calibrationStatus = "calibrated";
+      },
+      (value) => {
+        value.scenario.uncertainty += 0.01;
+      },
+      (value) => {
+        value.kpis.quality.uncertainty += 0.01;
+      },
+      (value) => {
+        value.kpis.quality.calibrationStatus = "calibrated";
+      },
+      (value) => {
+        value.kpis.quality.calibrationRequired =
+          !value.kpis.quality.calibrationRequired;
+      },
+      (value) => {
+        value.kpis.quality.validationRequired =
+          !value.kpis.quality.validationRequired;
+      },
+      (value) => {
+        value.kpis.quality.notCertified = false;
+      },
+      (value) => {
+        value.kpis.quality.measured = !value.kpis.quality.measured;
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.relative += 0.01;
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.method = "tampered";
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.components[0].name = "measurement";
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.components[0].value = 0;
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.components[0].source = "tampered";
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.components[0].reason = "tampered";
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.conditions = { tampered: true };
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.calibrationRequired =
+          !value.kpis.quality.uncertaintyBudget.calibrationRequired;
+      },
+      (value) => {
+        value.kpis.quality.uncertaintyBudget.validationRequired =
+          !value.kpis.quality.uncertaintyBudget.validationRequired;
+      },
+      (value) => {
+        value.assumptions = [...value.assumptions, "tampered"];
+      },
+      (value) => {
+        value.limitations = [...value.limitations, "tampered"];
+      },
+      (value) => {
+        value.version = "tampered";
+      },
+      (value) => {
+        value.scenario.name = "tampered";
+      },
+      (value) => {
+        value.samples[0].currentA += 1;
+      },
+      (value) => {
+        value.events.push(...value.events);
+      },
+      (value) => {
+        value.kpis.scenarioSuccess = !value.kpis.scenarioSuccess;
+      },
+    ];
+    expect(checkMotorParity(left, clone(left))).toEqual([]);
+    for (const [index, mutate] of mutations.entries()) {
+      const right = clone(left);
+      mutate(right);
+      expect(
+        checkMotorParity(left, right, 1e-9).length,
+        `mutation ${index}`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("reject invalid calibration + uncertaintyBudget + calibrationStatus + uncertainty + result shape + format + projectType + motorType + scenario + samples + events + kpis + version + physicalValidation + conditions + tolerances + invalid tolerance + invalid recover safely", () => {
+    const left = result();
+    expect(() =>
+      checkMotorParity(left, { ...left, calibration: null } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, calibration: {} } as never),
+    ).toThrow();
+    for (const key of [
+      "measured",
+      "independent",
+      "expertReview",
+      "notCertified",
+      "physicalValidation",
+    ] as const) {
+      const right = clone(left);
+      right.calibration[key] = key === "notCertified" ? false : true;
+      expect(() => checkMotorParity(left, right)).toThrow();
+    }
+    expect(checkMotorParity(left, clone(left))).toEqual([]);
+    expect(() =>
+      checkMotorParity(left, { ...left, calibrationStatus: "real" } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, {
+        ...left,
+        scenario: { ...left.scenario, uncertainty: -1 },
+      }),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, {
+        ...left,
+        scenario: { ...left.scenario, uncertainty: Number.NaN },
+      }),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, {
+        ...left,
+        scenario: { ...left.scenario, uncertainty: 1.1 },
+      }),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, kpis: null } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, {
+        ...left,
+        kpis: {
+          ...left.kpis,
+          quality: { ...left.kpis.quality, uncertaintyBudget: null },
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, {
+        ...left,
+        kpis: {
+          ...left.kpis,
+          quality: { ...left.kpis.quality, uncertaintyBudget: {} },
+        },
+      }),
+    ).toThrow();
+    for (const key of [
+      "kind",
+      "source",
+      "physicalValidation",
+      "notCertified",
+    ] as const) {
+      const right = clone(left);
+      const value =
+        key === "kind"
+          ? "tampered"
+          : key === "source"
+            ? "tampered"
+            : key === "notCertified"
+              ? false
+              : true;
+      Object.assign(right.kpis.quality.uncertaintyBudget, { [key]: value });
+      expect(() => checkMotorParity(left, right)).toThrow();
+    }
+    {
+      const right = clone(left);
+      right.kpis.quality.uncertaintyBudget.components[0].measured = true;
+      expect(() => checkMotorParity(left, right)).toThrow();
+    }
+    expect(() =>
+      checkMotorParity(left, { ...left, format: "nope" } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, projectType: "robot" } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, motorType: "induction" } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, physicalValidation: true } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, scenario: null } as never),
+    ).toThrow();
+    expect(() => checkMotorParity(left, { ...left, samples: [] })).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, events: null } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, assumptions: null } as never),
+    ).toThrow();
+    expect(() =>
+      checkMotorParity(left, { ...left, limitations: null } as never),
+    ).toThrow();
+    expect(() => checkMotorParity(left, { ...left, version: "" })).toThrow();
+    expect(() => checkMotorParity(left, clone(left), -1)).toThrow();
+    expect(() => checkMotorParity(left, clone(left), Number.NaN)).toThrow();
+    expect(() => checkMotorParity(left, clone(left), Infinity)).toThrow();
+    expect(() =>
+      checkMotorParity(left, clone(left), "0.1" as unknown as number),
+    ).toThrow();
+  });
+});

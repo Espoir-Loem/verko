@@ -9,6 +9,53 @@ export const MOTOR_MODEL_VERSION = "1.0.0" as const;
 export const MAX_MOTOR_SAMPLES = 100_000;
 
 export type CalibrationStatus = "uncalibrated" | "calibrated" | "validated";
+export type MotorUncertaintyComponentName =
+  | "calibration"
+  | "measurement"
+  | "model"
+  | "numerical"
+  | "statistical";
+export type MotorUncertaintyBudgetKind = "user_supplied_relative";
+
+export interface MotorUncertaintyComponent {
+  name: MotorUncertaintyComponentName;
+  value: number | null;
+  source: string;
+  measured: boolean;
+  reason: string;
+}
+
+// CRC: crc-MotorKpi.md | R35, R38
+export interface MotorUncertaintyBudget {
+  kind: MotorUncertaintyBudgetKind;
+  relative: number;
+  source: string;
+  method: string;
+  components: MotorUncertaintyComponent[];
+  conditions: Record<string, unknown>;
+  calibrationRequired: boolean;
+  validationRequired: boolean;
+  physicalValidation: false;
+  notCertified: boolean;
+}
+
+// CRC: crc-MotorCore.md | R34, R38
+export interface MotorCalibration {
+  status: CalibrationStatus;
+  source: string;
+  method: string;
+  measured: boolean;
+  independent: boolean;
+  expertReview: boolean;
+  calibrationRequired: boolean;
+  validationRequired: boolean;
+  notCertified: boolean;
+  physicalValidation: false;
+  conditions: Record<string, unknown>;
+  uncertainty: number;
+  version: string;
+}
+
 export type SafeStopReason =
   | "overcurrent"
   | "overheat"
@@ -81,6 +128,7 @@ export interface MotorKpis {
     measured: boolean;
     calibrationStatus: CalibrationStatus;
     uncertainty: number;
+    uncertaintyBudget: MotorUncertaintyBudget;
   };
   safety: {
     noPhysicalAction: boolean;
@@ -104,6 +152,7 @@ export interface MotorKpis {
   conditions: Record<string, unknown>;
 }
 
+// CRC: crc-MotorCore.md | R34, R38
 export interface MotorResult {
   format: typeof VERKO_FORMAT;
   projectType: typeof MOTOR_PROJECT_TYPE;
@@ -115,6 +164,7 @@ export interface MotorResult {
   kpis: MotorKpis;
   assumptions: string[];
   limitations: string[];
+  calibration: MotorCalibration;
   calibrationStatus: CalibrationStatus;
   physicalValidation: false;
 }
@@ -510,6 +560,29 @@ export function stepMotor(
   return { state: nextState, events: emitted };
 }
 
+// CRC: crc-MotorCore.md | R34, R36, R38
+function createMotorCalibration(
+  result: Omit<MotorResult, "kpis" | "calibration">,
+  conditions: Record<string, unknown>,
+): MotorCalibration {
+  return {
+    status: result.calibrationStatus,
+    source: "not_provided",
+    method:
+      "no measured calibration attached; simplified DC model; scenario.uncertainty is declaration only",
+    measured: false,
+    independent: false,
+    expertReview: false,
+    calibrationRequired: true,
+    validationRequired: true,
+    notCertified: true,
+    physicalValidation: false,
+    conditions,
+    uncertainty: result.scenario.uncertainty,
+    version: result.version,
+  };
+}
+
 function paramsFromScenario(scenario: MotorScenario): MotorParams {
   return {
     supplyVoltageV: scenario.supplyVoltageV,
@@ -529,6 +602,7 @@ function paramsFromScenario(scenario: MotorScenario): MotorParams {
   };
 }
 
+// CRC: crc-MotorCore.md | Seq: seq-motor-safe-stop.md#3.4 | R34, R35, R36, R38
 export function simulateMotor(input: MotorScenario): MotorResult {
   const scenario = parseMotorScenario(input);
   const params = paramsFromScenario(scenario);
@@ -557,7 +631,7 @@ export function simulateMotor(input: MotorScenario): MotorResult {
     "No robot, food, chemistry, spacetime, fabrication or cloud safety claim.",
   ];
 
-  const partial: Omit<MotorResult, "kpis"> = {
+  const base: Omit<MotorResult, "kpis" | "calibration"> = {
     format: VERKO_FORMAT,
     projectType: MOTOR_PROJECT_TYPE,
     motorType: MOTOR_TYPE,
@@ -570,8 +644,14 @@ export function simulateMotor(input: MotorScenario): MotorResult {
     calibrationStatus: scenario.calibrationStatus,
     physicalValidation: false,
   };
+  const provisionalCalibration = createMotorCalibration(base, {});
+  const kpis = motorKpisFromPartial({
+    ...base,
+    calibration: provisionalCalibration,
+  });
+  const calibration = createMotorCalibration(base, kpis.conditions);
 
-  return { ...partial, kpis: motorKpisFromPartial(partial) };
+  return { ...base, calibration, kpis };
 }
 
 // Keep core pure while avoiding a runtime dependency cycle for consumers.
@@ -598,7 +678,7 @@ export function snapshotAt(result: MotorResult, timeS: number): MotorSnapshot {
   return { ...selected };
 }
 
-// CRC: crc-MotorCore.md | R22
+// CRC: crc-MotorCore.md | Seq: seq-motor-safe-stop.md#3.5 | R22, R34, R35, R36, R38
 export function formatMotorReport(result: MotorResult): string {
   const kpis = motorKpis(result);
   const snapshot = snapshotAt(result, result.scenario.durationS);
@@ -615,6 +695,8 @@ export function formatMotorReport(result: MotorResult): string {
     `validationRequired=${kpis.quality.validationRequired}`,
     `calibrationStatus=${result.calibrationStatus}`,
     `uncertainty=${result.scenario.uncertainty}`,
+    `calibration=${JSON.stringify(result.calibration)}`,
+    `uncertaintyBudget=${JSON.stringify(kpis.quality.uncertaintyBudget)}`,
     `no physical action`,
     `no dangerous action`,
     `no regulated claim`,
@@ -625,6 +707,7 @@ export function formatMotorReport(result: MotorResult): string {
     `tolerances=numeric:1e-9;event-order:exact;event-time:1e-9;render:pixel;effect:exact;scientific:explicit`,
     `result=speedRpm:${snapshot.speedRpm};currentA:${snapshot.currentA};temperatureC:${snapshot.temperatureC};powerW:${snapshot.powerW};efficiency:${snapshot.efficiency}`,
     `effect=safeStopActive:${snapshot.safeStopActive};stopped:${snapshot.stopped};safeStopReason:${snapshot.safeStopReason ?? "none"};overcurrent:${snapshot.overcurrent};overheat:${snapshot.overheat}`,
+    `render=3d+4d;snapshot+event+output+effect+KPI+safe-stop`,
     `output=render:3d+4d;event+numeric+output+render+effect+safe-stop+scientific+reproducible`,
     `KPI=${JSON.stringify(kpis)}`,
     `events=${result.events.map((item) => `${item.type}@${item.timeS}`).join(",")}`,

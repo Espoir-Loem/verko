@@ -1,6 +1,7 @@
+import { assertMotorCalibration, assertMotorUncertaintyBudget } from "./kpi.js";
 import type { MotorResult } from "./motor.js";
 
-// CRC: crc-MotorParity.md | Seq: seq-motor-safe-stop.md#2.5, seq-motor-safe-stop.md#2.6, seq-motor-safe-stop.md#2.7, seq-motor-safe-stop.md#2.8 | R18, R19, R30
+// CRC: crc-MotorParity.md | Seq: seq-motor-safe-stop.md#2.5, seq-motor-safe-stop.md#2.6, seq-motor-safe-stop.md#2.7, seq-motor-safe-stop.md#2.8, seq-motor-safe-stop.md#3.5 | R18, R19, R30, R34, R35, R36, R37, R38
 
 export interface MotorParityDiff {
   path: string;
@@ -163,21 +164,45 @@ function assertMotorResult(
     throw new Error(`${name}.version invalid`);
   if (typeof result.scenario !== "object" || result.scenario === null)
     throw new Error(`${name}.scenario invalid`);
+  if (
+    typeof result.scenario.uncertainty !== "number" ||
+    !Number.isFinite(result.scenario.uncertainty) ||
+    result.scenario.uncertainty < 0 ||
+    result.scenario.uncertainty > 1
+  )
+    throw new Error(`${name}.scenario.uncertainty invalid`);
   if (!Array.isArray(result.samples) || result.samples.length === 0)
     throw new Error(`${name}.samples invalid`);
   if (!Array.isArray(result.events)) throw new Error(`${name}.events invalid`);
   if (typeof result.kpis !== "object" || result.kpis === null)
     throw new Error(`${name}.kpis invalid`);
+  if (typeof result.kpis.quality !== "object" || result.kpis.quality === null)
+    throw new Error(`${name}.kpis.quality invalid`);
+  if (
+    typeof result.kpis.conditions !== "object" ||
+    result.kpis.conditions === null
+  )
+    throw new Error(`${name}.kpis.conditions invalid`);
+  assertMotorUncertaintyBudget(
+    result.kpis.quality.uncertaintyBudget,
+    `${name}.kpis.quality.uncertaintyBudget`,
+  );
   if (!Array.isArray(result.assumptions))
     throw new Error(`${name}.assumptions invalid`);
   if (!Array.isArray(result.limitations))
     throw new Error(`${name}.limitations invalid`);
-  if (typeof result.calibrationStatus !== "string")
+  assertMotorCalibration(result.calibration, `${name}.calibration`);
+  if (
+    result.calibrationStatus !== "uncalibrated" &&
+    result.calibrationStatus !== "calibrated" &&
+    result.calibrationStatus !== "validated"
+  )
     throw new Error(`${name}.calibrationStatus invalid`);
   if (result.physicalValidation !== false)
     throw new Error(`${name}.physicalValidation must be false`);
 }
 
+// CRC: crc-MotorParity.md | Seq: seq-motor-safe-stop.md#3.5 | R37
 export function checkMotorParity(
   left: MotorResult,
   right: MotorResult,

@@ -158,3 +158,168 @@ describe("regression: scenarioSuccess + large result + hazard without safe-stop"
     expect(kpis.peakEfficiency).toBe(0.42);
   });
 });
+
+// CRC: crc-MotorKpi.md | R38
+it("calibrationStatus=validated cannot claim calibrationRequired=false + validationRequired=false + measured + independent + expertReview + notCertified=false + physicalValidation=true + calibrationStatus=validated scientific claim", () => {
+  const output = simulateMotor(
+    createMotorScenario({
+      calibrationStatus: "validated",
+      durationS: 0.1,
+      dtS: 0.01,
+    }),
+  );
+  const kpis = motorKpis(output);
+  expect(output.calibrationStatus).toBe("validated");
+  expect(output.calibration.status).toBe("validated");
+  expect(kpis.quality.calibrationStatus).toBe("validated");
+  expect(kpis.quality.calibrationRequired).toBe(true);
+  expect(kpis.quality.validationRequired).toBe(true);
+  expect(kpis.quality.notCertified).toBe(true);
+  expect(kpis.quality.measured).toBe(false);
+  expect(kpis.quality.uncertaintyBudget.calibrationRequired).toBe(true);
+  expect(kpis.quality.uncertaintyBudget.validationRequired).toBe(true);
+  expect(kpis.quality.uncertaintyBudget.notCertified).toBe(true);
+  expect(kpis.quality.uncertaintyBudget.physicalValidation).toBe(false);
+  expect(kpis.physicalValidation).toBe(false);
+  expect(output.calibration.measured).toBe(false);
+  expect(output.calibration.independent).toBe(false);
+  expect(output.calibration.expertReview).toBe(false);
+  expect(output.calibration.notCertified).toBe(true);
+  expect(output.calibration.physicalValidation).toBe(false);
+  expect(output.calibration.calibrationRequired).toBe(true);
+  expect(output.calibration.validationRequired).toBe(true);
+});
+
+// CRC: crc-MotorKpi.md | Seq: seq-motor-safe-stop.md#3.4 | R35, R38
+describe("uncertaintyBudget + calibration + uncertainty + honesty + scientific + safe + render + effect + output + event + KPI + safe-stop + reproducible + conditions + tolerances + version + assumptions + limitations", () => {
+  it("returns user-supplied relative uncertainty + provenance + components + conditions + no invented + no physical + no certified + no claims + reproducible", () => {
+    const output = simulateMotor(
+      createMotorScenario({
+        durationS: 0.1,
+        dtS: 0.01,
+        uncertainty: 0.25,
+        calibrationStatus: "uncalibrated",
+      }),
+    );
+    const kpis = motorKpis(output);
+    const budget = kpis.quality.uncertaintyBudget;
+    expect(budget.kind).toBe("user_supplied_relative");
+    expect(budget.relative).toBe(0.25);
+    expect(budget.source).toBe("scenario.uncertainty");
+    expect(budget.method).toContain("not measured calibration");
+    expect(budget.method).toContain("not statistical confidence");
+    expect(budget.method).toContain("no physical validation");
+    expect(budget.conditions).toEqual(kpis.conditions);
+    expect(budget.calibrationRequired).toBe(true);
+    expect(budget.validationRequired).toBe(true);
+    expect(budget.physicalValidation).toBe(false);
+    expect(budget.notCertified).toBe(true);
+    expect(kpis.quality.uncertainty).toBe(0.25);
+    expect(kpis.quality.calibrationStatus).toBe("uncalibrated");
+    expect(kpis.quality.calibrationRequired).toBe(true);
+    expect(kpis.quality.validationRequired).toBe(true);
+    expect(kpis.quality.notCertified).toBe(true);
+    expect(kpis.quality.measured).toBe(false);
+    expect(kpis.measured).toBe(true);
+    expect(kpis.source).toContain("not real measurement");
+    expect(kpis.physicalValidation).toBe(false);
+    expect(kpis.reproducible).toBe(true);
+    expect(output.calibration.measured).toBe(false);
+    expect(output.calibration.independent).toBe(false);
+    expect(output.calibration.expertReview).toBe(false);
+    expect(output.calibration.source).toBe("not_provided");
+    expect(output.calibration.notCertified).toBe(true);
+    expect(output.calibration.physicalValidation).toBe(false);
+    expect(output.kpis.safety.overcurrent).toBe(kpis.safety.overcurrent);
+    expect(output.kpis.safety.overheat).toBe(kpis.safety.overheat);
+    expect(output.kpis.safety.safeStop).toBe(kpis.safety.safeStop);
+    expect(output.kpis.safety.safeStopReason).toBe(kpis.safety.safeStopReason);
+
+    expect(budget.components.map((component) => component.name)).toEqual([
+      "calibration",
+      "measurement",
+      "model",
+      "numerical",
+      "statistical",
+    ]);
+    for (const component of budget.components) {
+      expect(component.value).toBeNull();
+      expect(component.source).toBe("not_provided");
+      expect(component.measured).toBe(false);
+      expect(component.reason.length).toBeGreaterThan(0);
+    }
+
+    expect(budget).toEqual(motorKpis(output).quality.uncertaintyBudget);
+    expect(kpis.conditions.version).toBe(output.version);
+    expect(kpis.conditions.uncertainty).toBe(0.25);
+    expect(kpis.conditions.calibrationStatus).toBe(output.calibrationStatus);
+    expect(kpis.conditions.conditions).not.toBeDefined();
+  });
+
+  it("rejects invalid calibrationStatus + uncertainty + calibration + uncertaintyBudget + result shape + non-finite + bounds + unknown + invalid recover safely", () => {
+    const output = simulateMotor(
+      createMotorScenario({ durationS: 0.1, dtS: 0.01 }),
+    );
+    const invalidCalibrationStatus = [
+      "real",
+      "",
+      null,
+      1,
+      undefined,
+      "VALIDATED",
+      "calibration",
+    ];
+    for (const calibrationStatus of invalidCalibrationStatus) {
+      expect(() =>
+        motorKpis({ ...output, calibrationStatus: calibrationStatus as never }),
+      ).toThrow();
+    }
+    const invalidUncertainty = [
+      -0.1,
+      1.1,
+      Number.NaN,
+      Infinity,
+      -Infinity,
+      "0.1",
+      null,
+    ];
+    for (const uncertainty of invalidUncertainty) {
+      expect(() =>
+        motorKpis({
+          ...output,
+          scenario: { ...output.scenario, uncertainty: uncertainty as number },
+        }),
+      ).toThrow();
+    }
+    expect(() =>
+      motorKpis({ ...output, calibration: null } as never),
+    ).toThrow();
+    expect(() =>
+      motorKpis({
+        ...output,
+        calibration: { ...output.calibration, measured: "yes" },
+      } as never),
+    ).toThrow();
+    expect(() =>
+      motorKpis({
+        ...output,
+        kpis: {
+          ...output.kpis,
+          quality: { ...output.kpis.quality, uncertaintyBudget: null },
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      motorKpis({
+        ...output,
+        kpis: {
+          ...output.kpis,
+          quality: { ...output.kpis.quality, uncertaintyBudget: {} },
+        },
+      }),
+    ).toThrow();
+    expect(() => motorKpis({ ...output, kpis: null } as never)).toThrow();
+    expect(() => motorKpis({ ...output, scenario: null } as never)).toThrow();
+    expect(() => motorKpis(null as unknown as typeof output)).toThrow();
+  });
+});

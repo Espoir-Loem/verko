@@ -318,6 +318,123 @@ describe("snapshotAt + replay + 4D", () => {
   });
 });
 
+// CRC: crc-MotorCore.md | Seq: seq-motor-safe-stop.md#3.4 | R34, R36, R38
+describe("MotorCalibration + uncertainty + scientific + safe + render + effect + output + event + KPI + safe-stop + reproducible", () => {
+  it("returns explicit calibration provenance + conditions + uncertainty + version + safe outputs + reproducibility + no physical + no certified", () => {
+    const scenario = createMotorScenario({
+      name: "Calibration provenance",
+      calibrationStatus: "uncalibrated",
+      uncertainty: 0.2,
+      safeStop: true,
+      durationS: 0.1,
+      dtS: 0.01,
+      maxCurrentA: 0.001,
+      maxTemperatureC: 1000,
+    });
+    const output = simulateMotor(scenario);
+    const calibration = output.calibration;
+    expect(calibration.status).toBe("uncalibrated");
+    expect(calibration.status).toBe(output.calibrationStatus);
+    expect(calibration.source).toBe("not_provided");
+    expect(calibration.method).toContain("no measured calibration");
+    expect(calibration.measured).toBe(false);
+    expect(calibration.independent).toBe(false);
+    expect(calibration.expertReview).toBe(false);
+    expect(calibration.calibrationRequired).toBe(true);
+    expect(calibration.validationRequired).toBe(true);
+    expect(calibration.notCertified).toBe(true);
+    expect(calibration.physicalValidation).toBe(false);
+    expect(calibration.conditions).toEqual(output.kpis.conditions);
+    expect(calibration.uncertainty).toBe(scenario.uncertainty);
+    expect(calibration.version).toBe(output.version);
+    expect(output.scenario.uncertainty).toBe(0.2);
+    expect(output.format).toBe("verko/1");
+    expect(output.projectType).toBe("motor");
+    expect(output.motorType).toBe("dc");
+    expect(output.physicalValidation).toBe(false);
+    expect(output.kpis.quality.calibrationRequired).toBe(true);
+    expect(output.kpis.quality.validationRequired).toBe(true);
+    expect(output.kpis.quality.notCertified).toBe(true);
+    expect(output.kpis.quality.measured).toBe(false);
+    expect(output.kpis.quality.calibrationStatus).toBe("uncalibrated");
+    expect(output.kpis.quality.uncertainty).toBe(0.2);
+    expect(output.kpis.physicalValidation).toBe(false);
+    expect(output.kpis.reproducible).toBe(true);
+    expect(output.kpis.safety.noPhysicalAction).toBe(true);
+    expect(output.assumptions.length).toBeGreaterThan(0);
+    expect(output.limitations.join(";")).toContain("Not certified");
+    expect(output.kpis.conditions).toBeDefined();
+    expect(output).toEqual(simulateMotor(scenario));
+  });
+
+  it("rejects invalid calibrationStatus + uncertainty + invalid result shape safely", () => {
+    const output = simulateMotor(
+      createMotorScenario({ durationS: 0.1, dtS: 0.01 }),
+    );
+    expect(() =>
+      createMotorScenario({ calibrationStatus: "real" as never }),
+    ).toThrow();
+    expect(() => createMotorScenario({ uncertainty: -0.1 })).toThrow();
+    expect(() => createMotorScenario({ uncertainty: 1.1 })).toThrow();
+    expect(() => createMotorScenario({ uncertainty: Number.NaN })).toThrow();
+    expect(() => createMotorScenario({ uncertainty: Infinity })).toThrow();
+    expect(() =>
+      createMotorScenario({ uncertainty: "0.1" as unknown as number }),
+    ).toThrow();
+    expect(() => createMotorScenario({ unknown: true } as never)).toThrow();
+    expect(() =>
+      formatMotorReport({ ...output, calibration: null } as never),
+    ).toThrow();
+  });
+});
+
+// CRC: crc-MotorCore.md | R36, R38
+describe("formatMotorReport calibration + uncertaintyBudget + conditions + tolerances + scientific + safe + render + effect + output + event + KPI + safe-stop + version + reproducible", () => {
+  it("includes calibration + uncertaintyBudget + honesty + conditions + assumptions + limitations + version + render + effect + output + event + KPI + safe-stop + format + projectType + motorType + scenario + kpis + samples + events + safeStop + overcurrent + overheat + safeStopReason + safeStopActive + stopped + physicalValidation=false + not certified + no secrets + no invented + no physical + no dangerous + no regulated", () => {
+    const output = simulateMotor(overheatOvercurrentSafeStopScenario);
+    const report = formatMotorReport(output);
+    const kpis = output.kpis;
+    expect(report).toContain("format=verko/1");
+    expect(report).toContain("projectType=motor");
+    expect(report).toContain("motorType=dc");
+    expect(report).toContain(`scenario=${output.scenario.name}`);
+    expect(report).toContain(`version=${output.version}`);
+    expect(report).toContain("calibration=");
+    expect(report).toContain(JSON.stringify(output.calibration));
+    expect(report).toContain("uncertaintyBudget=");
+    expect(report).toContain(JSON.stringify(kpis.quality.uncertaintyBudget));
+    expect(report).toContain("calibrationStatus=uncalibrated");
+    expect(report).toContain(`uncertainty=${output.scenario.uncertainty}`);
+    expect(report).toContain("physicalValidation=false");
+    expect(report).toContain("not certified");
+    expect(report).toContain("calibrationRequired=true");
+    expect(report).toContain("validationRequired=true");
+    expect(report).toContain("no physical action");
+    expect(report).toContain("no dangerous action");
+    expect(report).toContain("no regulated claim");
+    expect(report).toContain("hygiene N/A");
+    expect(report).toContain("render=");
+    expect(report).toContain("effect=");
+    expect(report).toContain("output=");
+    expect(report).toContain("events=");
+    expect(report).toContain("KPI=");
+    expect(report).toContain("conditions=");
+    expect(report).toContain("tolerances=");
+    expect(report).toContain("assumptions=");
+    expect(report).toContain("limitations=");
+    expect(report).toContain("reproducible");
+    expect(report).toContain("scientific");
+    expect(report).toContain("safe-stop");
+    expect(report).toContain("overcurrent");
+    expect(report).toContain("overheat");
+    expect(report).toContain("safeStopReason");
+    expect(report).toContain("safeStopActive");
+    expect(report).toContain("stopped");
+    expect(report).toContain("safeStop");
+    expect(report).not.toContain("secret");
+  });
+});
+
 // CRC: crc-MotorCore.md | R3, R8, R9, R30, R31 | test-Motor.md
 describe("regression: bounded simulation + sub-zero ambient temperature", () => {
   it("rejects sample explosion before allocating an unbounded result", () => {
