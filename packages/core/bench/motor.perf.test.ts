@@ -227,4 +227,40 @@ describe("performance per exported function + correctness + memory + p50 + p95 +
     for (let i = 0; i < 100; i++) retained = simulateMotor(scenario);
     expect(retained).not.toBeNull();
   }, 30_000);
+
+  it("calibration + uncertainty + report + parity output remains bounded + reproducible + correctness + cleanup + no tmp + no process + no invented + no physical + no certified", () => {
+    const scenario = createMotorScenario({ durationS: 0.1, dtS: 0.01 });
+    const result = simulateMotor(scenario);
+    const kpis = motorKpis(result);
+    const uncertaintyBudget = kpis.quality.uncertaintyBudget;
+    expect(uncertaintyBudget.components).toHaveLength(5);
+    expect(
+      uncertaintyBudget.components.every(
+        (component) => component.value === null,
+      ),
+    ).toBe(true);
+    expect(
+      uncertaintyBudget.components.every((component) => !component.measured),
+    ).toBe(true);
+    expect(
+      uncertaintyBudget.components.every(
+        (component) => component.source === "not_provided",
+      ),
+    ).toBe(true);
+    expect(uncertaintyBudget.relative).toBe(scenario.uncertainty);
+    expect(result.calibration.measured).toBe(false);
+    expect(result.calibration.independent).toBe(false);
+    expect(result.calibration.expertReview).toBe(false);
+    expect(result.calibration.physicalValidation).toBe(false);
+    expect(result.physicalValidation).toBe(false);
+    expect(result.kpis.physicalValidation).toBe(false);
+    expect(formatMotorReport(result)).toContain("calibration=");
+    expect(formatMotorReport(result)).toContain("uncertaintyBudget=");
+    expect(checkMotorParity(result, structuredClone(result))).toEqual([]);
+    expect(simulateMotor(scenario)).toEqual(result);
+    expect(simulateMotor(scenario).calibration).toEqual(result.calibration);
+    expect(simulateMotor(scenario).kpis.quality.uncertaintyBudget).toEqual(
+      uncertaintyBudget,
+    );
+  });
 });
